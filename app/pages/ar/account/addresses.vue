@@ -1,0 +1,1 @@
+<template><AccountAddresses /></template>

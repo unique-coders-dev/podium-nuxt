@@ -1,0 +1,90 @@
+<script setup lang="ts">
+const { t, switchLocalePath } = useLocale()
+
+const announcements = computed(() => t.value.topbar.announcements)
+const currentIndex = ref(0)
+const visible = ref(true)
+
+let autoTimer: ReturnType<typeof setInterval> | null = null
+
+function fadeTo(index: number) {
+  visible.value = false
+  setTimeout(() => {
+    currentIndex.value = index
+    visible.value = true
+  }, 300)
+}
+
+function prev() {
+  const next = (currentIndex.value - 1 + announcements.value.length) % announcements.value.length
+  fadeTo(next)
+  resetTimer()
+}
+
+function next() {
+  const next = (currentIndex.value + 1) % announcements.value.length
+  fadeTo(next)
+  resetTimer()
+}
+
+function resetTimer() {
+  if (autoTimer) clearInterval(autoTimer)
+  autoTimer = setInterval(() => {
+    const n = (currentIndex.value + 1) % announcements.value.length
+    fadeTo(n)
+  }, 3000)
+}
+
+onMounted(() => resetTimer())
+onUnmounted(() => { if (autoTimer) clearInterval(autoTimer) })
+</script>
+
+<template>
+  <div class="bg-topbar text-white">
+    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[40px] flex items-center justify-between gap-3">
+      <!-- Start side: language switch -->
+      <NuxtLink
+        :to="switchLocalePath"
+        dir="ltr"
+        class="shrink-0 flex items-center gap-1.5 text-[12px] sm:text-[13px] font-medium hover:opacity-80 transition-opacity"
+      >
+        <i class="ri-arrow-down-s-line text-base" />
+        <span>{{ t.topbar.language }}</span>
+        <i class="ri-global-line text-base" />
+      </NuxtLink>
+
+      <!-- Center: arrows + announcement -->
+      <div dir="ltr" class="flex items-center gap-2 sm:gap-4 text-[11px] sm:text-[13px] font-medium min-w-0">
+        <button
+          class="hidden sm:flex w-6 h-6 items-center justify-center hover:opacity-80 transition-opacity shrink-0"
+          aria-label="Previous"
+          @click="prev"
+        >
+          <i class="ri-arrow-left-s-line text-xl" />
+        </button>
+        <span
+          class="truncate announcement-text"
+          :class="visible ? 'opacity-100' : 'opacity-0'"
+        >
+          {{ announcements[currentIndex] }}
+        </span>
+        <button
+          class="hidden sm:flex w-6 h-6 items-center justify-center hover:opacity-80 transition-opacity shrink-0"
+          aria-label="Next"
+          @click="next"
+        >
+          <i class="ri-arrow-right-s-line text-xl" />
+        </button>
+      </div>
+
+      <!-- Spacer (end side) -->
+      <div class="hidden sm:block w-[80px] shrink-0" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.announcement-text {
+  transition: opacity 0.3s ease;
+}
+</style>
