@@ -23,6 +23,10 @@ const links = computed<Link[]>(() => isAr.value
       { name: 'النقاط',             path: '/account/points' },
       { name: 'تتبع الطلبات',       path: '/account/track-orders' },
       { name: 'المحفظة',            path: '/account/wallet' },
+      { name: 'إرجاع المنتجات',     path: '/returns' },
+      { name: 'تتبع الإرجاع',       path: '/returns/success' },
+      { name: 'مراجعة طلب الإرجاع', path: '/returns/review' },
+      { name: 'إلغاء طلب الإرجاع',  path: '/returns/cancel' },
       { name: 'خريطة الموقع',       path: '/sitemaps' },
     ]
   : [
@@ -42,6 +46,10 @@ const links = computed<Link[]>(() => isAr.value
       { name: 'Points History',     path: '/account/points' },
       { name: 'Track Orders',       path: '/account/track-orders' },
       { name: 'Wallet History',     path: '/account/wallet' },
+      { name: 'Returns / Refund',   path: '/returns' },
+      { name: 'Return Tracking',    path: '/returns/success' },
+      { name: 'Review Return',      path: '/returns/review' },
+      { name: 'Cancel Return',      path: '/returns/cancel' },
       { name: 'Sitemaps',           path: '/sitemaps' },
     ]);
 </script>
