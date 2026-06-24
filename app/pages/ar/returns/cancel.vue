@@ -1,0 +1,3 @@
+<template>
+  <ReturnsCancelPage />
+</template>

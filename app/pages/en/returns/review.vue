@@ -1,0 +1,3 @@
+<template>
+  <ReturnsReviewPage />
+</template>
