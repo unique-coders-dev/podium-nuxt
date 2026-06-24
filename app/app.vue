@@ -48,7 +48,7 @@ useHead({
 </script>
 
 <template>
-  <div :style="{ '--header-h': hideTopBar ? '144px' : '200px' }">
+  <div :style="{ '--header-h': hideTopBar ? '128px' : '168px' }">
     <template v-if="isBareLayout">
       <NuxtPage />
     </template>

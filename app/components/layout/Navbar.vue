@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
 
     <!-- Bottom row: category links (desktop only) -->
     <div class="hidden lg:block border-t border-b border-[#CECECE]">
-      <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[58px] py-4 flex items-center">
+      <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[42px] py-2 flex items-center">
         <button
           type="button"
           class="flex items-center gap-1.5 text-[14px] font-semibold text-[#1A1A1A] hover:opacity-80 transition-opacity shrink-0"

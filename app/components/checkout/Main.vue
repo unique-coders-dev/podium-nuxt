@@ -131,7 +131,7 @@ const currency = computed(() => t.value.cart.currency);
     >
       <!-- Checkout form card -->
       <div
-        class="bg-white rounded-[12px] shadow-[0px_4px_20px_0px_#64646426] p-6"
+        class="bg-white shadow-[0px_4px_20px_0px_#64646426] p-6"
       >
         <div class="flex flex-col items-center">
           <img src="/images/brandLogo.png" alt="Podium" class="h-9 w-auto" />
@@ -527,7 +527,7 @@ const currency = computed(() => t.value.cart.currency);
       </div>
 
       <!-- Order summary (desktop) -->
-      <div>
+      <div class="bg-white shadow-[0px_4px_20px_0px_#64646426] p-6">
         <label class="flex items-center gap-2 cursor-pointer">
           <input
             v-model="selectAll"

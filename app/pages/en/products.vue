@@ -10,7 +10,7 @@ const closeFilter = () => { filterOpen.value = false; document.body.style.overfl
 <template>
   <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 py-4">
     <!-- Breadcrumbs -->
-    <div class="mb-5 flex flex-col items-start">
+    <div class="mb-10 flex flex-col items-start">
       <nav class="flex items-center gap-1.5 flex-wrap">
         <template v-for="(crumb, i) in p.breadcrumbs" :key="crumb.label">
           <NuxtLink

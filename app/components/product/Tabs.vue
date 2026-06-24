@@ -92,8 +92,7 @@ const shipping = [
 </script>
 
 <template>
-  <section class="mt-6 lg:mt-12">
-    <div class="h-[1px] bg-[#CECECE] w-full mb-6 lg:mb-10"></div>
+  <section>
 
     <!-- ── DESKTOP: Tab bar + panels ── -->
     <div class="hidden lg:block">
