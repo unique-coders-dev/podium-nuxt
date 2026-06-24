@@ -85,7 +85,7 @@ onBeforeUnmount(() => {
   <header ref="headerRef" class="bg-white text-[#1A1A1A]">
     <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10">
       <!-- Top row: logo + nav cards + search + icons -->
-      <div class="flex items-center gap-3 lg:gap-6 py-3">
+      <div class="flex items-center gap-3 lg:gap-6 h-[86px] py-4">
         <!-- Brand logo -->
         <NuxtLink :to="localePath('/')" class="shrink-0 flex items-center">
           <img
@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
 
     <!-- Bottom row: category links (desktop only) -->
     <div class="hidden lg:block border-t border-b border-[#CECECE]">
-      <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[56px] flex items-center">
+      <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[58px] py-4 flex items-center">
         <button
           type="button"
           class="flex items-center gap-1.5 text-[14px] font-semibold text-[#1A1A1A] hover:opacity-80 transition-opacity shrink-0"

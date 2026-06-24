@@ -9,9 +9,8 @@ const closeFilter = () => { filterOpen.value = false; document.body.style.overfl
 
 <template>
   <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 py-4">
-    <!-- Title + breadcrumbs -->
+    <!-- Breadcrumbs -->
     <div class="mb-5 flex flex-col items-start">
-      <h1 class="text-[32px] font-bold text-[#10161E] leading-[1.2] mb-1">{{ p.pageTitle }}</h1>
       <nav class="flex items-center gap-1.5 flex-wrap">
         <template v-for="(crumb, i) in p.breadcrumbs" :key="crumb.label">
           <NuxtLink
@@ -37,9 +36,9 @@ const closeFilter = () => { filterOpen.value = false; document.body.style.overfl
       </button>
     </div>
 
-    <div class="flex gap-6 items-start">
+    <div class="grid gap-6 items-start lg:grid-cols-[372px_1fr]">
       <!-- Filter sidebar (desktop only) -->
-      <div class="hidden lg:block w-[370px] shrink-0">
+      <div class="hidden lg:block sticky top-[calc(var(--header-h)_+_16px)] h-fit max-h-[calc(100vh_-_var(--header-h)_-_32px)] overflow-y-auto filter-scroll pe-1">
         <ProductsFilterSidebar />
       </div>
 
@@ -74,7 +73,7 @@ const closeFilter = () => { filterOpen.value = false; document.body.style.overfl
       >
         <div
           v-if="filterOpen"
-          class="fixed top-0 left-0 bottom-0 w-[370px] max-w-[calc(100vw-3rem)] bg-[#F8F8F8] z-50 overflow-y-auto lg:hidden flex flex-col"
+          class="fixed top-0 left-0 bottom-0 w-[372px] max-w-[calc(100vw-3rem)] bg-[#F8F8F8] z-50 overflow-y-auto lg:hidden flex flex-col"
         >
           <!-- Drawer header -->
           <div class="sticky top-0 bg-[#F8F8F8] px-4 py-3 flex items-center justify-between border-b border-[#E5E5E5] shrink-0">

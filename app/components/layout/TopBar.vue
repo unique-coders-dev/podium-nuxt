@@ -41,7 +41,7 @@ onUnmounted(() => { if (autoTimer) clearInterval(autoTimer) })
 
 <template>
   <div class="bg-topbar text-white">
-    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[40px] flex items-center justify-between gap-3">
+    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[56px] py-4 flex items-center justify-between gap-3">
       <!-- Start side: language switch -->
       <NuxtLink
         :to="switchLocalePath"
