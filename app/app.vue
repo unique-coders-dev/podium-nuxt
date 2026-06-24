@@ -62,10 +62,7 @@ useHead({
         </div>
         <LayoutNavbar />
       </div>
-      <div
-        class="pt-[10px] pb-12 bg-no-repeat bg-top bg-cover"
-        style="background-image: url('/images/bgImg.png')"
-      >
+      <div class="dot-bg pt-[10px] pb-12">
         <NuxtPage />
       </div>
       <LayoutFooter />
