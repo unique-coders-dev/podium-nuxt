@@ -21,16 +21,16 @@ defineProps<{
 </script>
 
 <template>
-  <NuxtLink :to="localePath(`/product/${product.id}`)" class="block">
+  <NuxtLink :to="localePath(`/product/${product.id}`)" class="block group">
   <article
     :dir="locale === 'ar' ? 'rtl' : 'ltr'"
-    class="relative bg-white rounded-[8px] h-[382px] flex flex-col shadow-[0px_4px_20px_0px_#64646426]"
+    class="relative bg-white rounded-[8px] h-[382px] flex flex-col shadow-[0px_4px_20px_0px_#64646426] transition-[transform,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0px_12px_32px_0px_#6464644D]"
   >
     <div class="relative h-[260px] overflow-hidden rounded-t-[8px]">
       <img
         :src="product.image"
         :alt="product.name"
-        class="w-full h-full object-cover"
+        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
       />
 
       <div
