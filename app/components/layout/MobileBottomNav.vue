@@ -10,7 +10,7 @@ const items = computed(() =>
           label: "الفئات",
           icon: "ri-apps-2-line",
           activeIcon: "ri-apps-2-fill",
-          path: "/products",
+          path: "/categories",
         },
         {
           key: "cart",
@@ -40,7 +40,7 @@ const items = computed(() =>
           label: "Categories",
           icon: "ri-apps-2-line",
           activeIcon: "ri-apps-2-fill",
-          path: "/products",
+          path: "/categories",
         },
         {
           key: "cart",
@@ -89,6 +89,10 @@ function isActive(path: string) {
           class="text-[22px] leading-none"
         />
         <span class="text-[11px] font-medium leading-none">{{ item.label }}</span>
+        <span
+          class="w-1 h-1 rounded-full bg-[#EF7E20]"
+          :class="isActive(item.path) ? 'opacity-100' : 'opacity-0'"
+        />
       </NuxtLink>
     </div>
   </nav>
