@@ -62,10 +62,13 @@ useHead({
         </div>
         <LayoutNavbar />
       </div>
-      <div class="dot-bg pt-[10px] pb-12">
+      <div class="dot-bg lg:pt-[10px] pb-[80px] lg:pb-12">
         <NuxtPage />
       </div>
-      <LayoutFooter />
+      <div class="hidden lg:block">
+        <LayoutFooter />
+      </div>
+      <LayoutMobileBottomNav />
     </template>
   </div>
 </template>

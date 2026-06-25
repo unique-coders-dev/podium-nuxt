@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { t } = useLocale();
+import emblaCarouselVue from "embla-carousel-vue";
+
+const { t, locale } = useLocale();
 
 const COLS = 5;
 const INITIAL_ROWS = 3;
@@ -59,37 +61,78 @@ const loadMore = () => {
     allProducts.value.length
   );
 };
+
+// Mobile: chunk products into 2-row columns for the carousel
+const mobileColumns = computed(() => {
+  const cols: typeof allProducts.value[] = [];
+  for (let i = 0; i < allProducts.value.length; i += 2) {
+    cols.push(allProducts.value.slice(i, i + 2));
+  }
+  return cols;
+});
+
+const [emblaRef] = emblaCarouselVue({
+  loop: false,
+  align: "start",
+  direction: locale.value === "ar" ? "rtl" : "ltr",
+  containScroll: "trimSnaps",
+});
 </script>
 
 <template>
-  <section class="mt-10">
-    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10">
-      <h2 class="text-[18px] font-semibold text-[#10161E] mb-4">
+  <section class="mt-3 sm:mt-10">
+    <div class="max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-10">
+      <h2 class="text-[18px] font-semibold text-[#10161E] mb-4 px-1 sm:px-0">
         {{ t.productsGrid.title }}
       </h2>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        <HomeProductCard
-          v-for="p in visibleProducts"
-          :key="p.id"
-          :product="p"
-          :free-delivery="t.products.freeDelivery"
-        />
+      <!-- Mobile: 2-row horizontal carousel -->
+      <div class="sm:hidden">
+        <div ref="emblaRef" class="overflow-hidden">
+          <div class="flex">
+            <div
+              v-for="(col, idx) in mobileColumns"
+              :key="idx"
+              class="shrink-0 grow-0 basis-[157px] pe-3"
+            >
+              <div class="flex flex-col gap-3">
+                <HomeProductCard
+                  v-for="p in col"
+                  :key="p.id"
+                  :product="p"
+                  :free-delivery="t.products.freeDelivery"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="mt-8 flex justify-center">
-        <button
-          v-if="hasMore"
-          type="button"
-          class="flex items-center gap-1 text-[14px] font-medium text-[#10161E] hover:opacity-80 transition-opacity"
-          @click="loadMore"
-        >
-          <span>{{ t.productsGrid.loadMore }}</span>
-          <i class="ri-arrow-down-s-line text-[18px]" />
-        </button>
-        <p v-else class="text-[14px] text-[#686F77]">
-          {{ t.productsGrid.noMore }}
-        </p>
+      <!-- Desktop grid + see-more -->
+      <div class="hidden sm:block">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4 justify-items-center sm:justify-items-stretch">
+          <HomeProductCard
+            v-for="p in visibleProducts"
+            :key="p.id"
+            :product="p"
+            :free-delivery="t.products.freeDelivery"
+          />
+        </div>
+
+        <div class="mt-8 flex justify-center">
+          <button
+            v-if="hasMore"
+            type="button"
+            class="flex items-center gap-1 text-[14px] font-medium text-[#10161E] hover:opacity-80 transition-opacity"
+            @click="loadMore"
+          >
+            <span>{{ t.productsGrid.loadMore }}</span>
+            <i class="ri-arrow-down-s-line text-[18px]" />
+          </button>
+          <p v-else class="text-[14px] text-[#686F77]">
+            {{ t.productsGrid.noMore }}
+          </p>
+        </div>
       </div>
     </div>
   </section>

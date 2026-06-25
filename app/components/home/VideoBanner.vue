@@ -20,7 +20,7 @@ const formatTime = (s: number) => {
 };
 
 const progressPercent = computed(() =>
-  duration.value ? (currentTime.value / duration.value) * 100 : 0
+  duration.value ? (currentTime.value / duration.value) * 100 : 0,
 );
 
 const syncDuration = () => {
@@ -54,8 +54,7 @@ const onEnded = () => {
 
 const togglePlay = () => {
   if (!videoRef.value) return;
-  if (videoRef.value.paused || videoRef.value.ended)
-    videoRef.value.play();
+  if (videoRef.value.paused || videoRef.value.ended) videoRef.value.play();
   else videoRef.value.pause();
 };
 
@@ -92,17 +91,27 @@ const seek = (event: MouseEvent) => {
   const ratio = (event.clientX - rect.left) / rect.width;
   videoRef.value.currentTime = Math.min(
     Math.max(0, ratio * duration.value),
-    duration.value
+    duration.value,
   );
 };
 
-const showControls = computed(
-  () => isHovered.value && !isEnded.value
-);
+const showControls = computed(() => isHovered.value && !isEnded.value);
 </script>
 
 <template>
-  <section class="mt-10">
+  <!-- Mobile: replace video with simple banner image -->
+  <section class="sm:hidden mt-3">
+    <NuxtLink to="/products" class="block">
+      <img
+        src="/images/mobileBanner3.png"
+        alt=""
+        class="w-full h-[137px] object-cover"
+      />
+    </NuxtLink>
+  </section>
+
+  <!-- Desktop: video banner -->
+  <section class="hidden sm:block mt-10">
     <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10">
       <div
         class="relative h-[260px] overflow-hidden rounded-[8px] bg-black"
@@ -137,10 +146,7 @@ const showControls = computed(
             v-if="isPlaying"
             class="ri-pause-fill text-white text-[26px] leading-none"
           />
-          <i
-            v-else
-            class="ri-play-fill text-white text-[26px] leading-none"
-          />
+          <i v-else class="ri-play-fill text-white text-[26px] leading-none" />
         </button>
 
         <button

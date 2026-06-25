@@ -75,7 +75,7 @@ const goVisualRight = () =>
             <div
               v-for="(col, idx) in productColumns"
               :key="idx"
-              class="shrink-0 grow-0 basis-1/2 sm:basis-[46%] md:basis-[32%] lg:basis-[25%] xl:basis-[19.23%] pe-4"
+              class="shrink-0 grow-0 basis-[157px] sm:basis-[46%] md:basis-[32%] lg:basis-[25%] xl:basis-[19.23%] pe-3 sm:pe-4"
             >
               <div class="flex flex-col gap-5">
                 <HomeProductCard

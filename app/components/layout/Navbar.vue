@@ -7,13 +7,38 @@ const drawerOpen = ref(false);
 const cartOpen = ref(false);
 const categoryMenuOpen = ref(false);
 const searchModalOpen = ref(false);
+
+const mobileCategoryTabs = computed(() =>
+  locale.value === "ar"
+    ? [
+        { key: "home", label: "المنزل", path: "/" },
+        { key: "women", label: "نساء", path: "/products" },
+        { key: "men", label: "رجال", path: "/products" },
+        { key: "kids", label: "أطفال", path: "/products" },
+        { key: "clothing", label: "ملابس", path: "/products" },
+        { key: "shoes", label: "أحذية", path: "/products" },
+      ]
+    : [
+        { key: "home", label: "Home", path: "/" },
+        { key: "women", label: "Women", path: "/products" },
+        { key: "men", label: "Men", path: "/products" },
+        { key: "kids", label: "Kids", path: "/products" },
+        { key: "clothing", label: "Clothing", path: "/products" },
+        { key: "shoes", label: "Shoes", path: "/products" },
+      ],
+);
+const activeMobileTab = ref<string>("home");
 const profileWrapper = ref<HTMLElement | null>(null);
 const headerRef = ref<HTMLElement | null>(null);
 const headerBottom = ref(0);
 const headerTop = ref(0);
 
-const toggleProfile = () => { profileOpen.value = !profileOpen.value; };
-const closeProfile = () => { profileOpen.value = false; };
+const toggleProfile = () => {
+  profileOpen.value = !profileOpen.value;
+};
+const closeProfile = () => {
+  profileOpen.value = false;
+};
 
 const openDrawer = () => {
   drawerOpen.value = true;
@@ -83,9 +108,58 @@ onBeforeUnmount(() => {
 
 <template>
   <header ref="headerRef" class="bg-white text-[#1A1A1A]">
+    <!-- Mobile compact navbar -->
+    <div class="lg:hidden">
+      <div class="h-[40px] px-3 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          class="shrink-0 flex items-center justify-center hover:opacity-80 transition-opacity"
+          aria-label="Open menu"
+          @click="openDrawer"
+        >
+          <i class="ri-menu-line text-[24px]" />
+        </button>
+        <NuxtLink :to="localePath('/')" class="shrink-0 flex items-center">
+          <img
+            src="/images/brandLogo.png"
+            :alt="t.siteName"
+            class="object-contain h-[28px] w-auto"
+          />
+        </NuxtLink>
+        <button
+          type="button"
+          class="shrink-0 flex items-center justify-center hover:opacity-80 transition-opacity"
+          :aria-label="t.navbar.searchPlaceholder"
+          @click="openSearchModal"
+        >
+          <i class="ri-search-line text-[20px]" />
+        </button>
+      </div>
+
+      <!-- Mobile category tabs -->
+      <nav class="border-b border-[#E5E5E5]">
+        <div class="flex items-stretch justify-start gap-5 px-3 pb-2 overflow-x-auto">
+          <NuxtLink
+            v-for="cat in mobileCategoryTabs"
+            :key="cat.key"
+            :to="localePath(cat.path)"
+            class="shrink-0 py-2 text-[14px] whitespace-nowrap transition-colors"
+            :class="
+              cat.key === activeMobileTab
+                ? 'text-[#EF7E20] border-b-2 border-[#EF7E20] -mb-px font-medium'
+                : 'text-[#686F77]'
+            "
+            @click="activeMobileTab = cat.key"
+          >
+            {{ cat.label }}
+          </NuxtLink>
+        </div>
+      </nav>
+    </div>
+
     <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10">
       <!-- Top row: logo + nav cards + search + icons -->
-      <div class="flex items-center gap-3 lg:gap-6 h-[86px] py-4">
+      <div class="hidden lg:flex items-center gap-3 lg:gap-6 h-[86px] py-4">
         <!-- Brand logo -->
         <NuxtLink :to="localePath('/')" class="shrink-0 flex items-center">
           <img
@@ -108,7 +182,9 @@ onBeforeUnmount(() => {
               backgroundColor: card.highlight ? '#FFDCBE' : '#F8F8F8',
             }"
           >
-            <span class="text-[13px] font-semibold text-[#1A1A1A] truncate">{{ card.label }}</span>
+            <span class="text-[13px] font-semibold text-[#1A1A1A] truncate">{{
+              card.label
+            }}</span>
             <img
               :src="card.img"
               :alt="card.label"
@@ -123,7 +199,9 @@ onBeforeUnmount(() => {
             class="flex items-center justify-center rounded-[8px] hover:opacity-90 transition-opacity bg-[#F8F8F8]"
             :style="{ width: '130px', height: '54px' }"
           >
-            <span class="text-[14px] font-semibold text-[#1A1A1A]">{{ t.navbar.links[0].label }}</span>
+            <span class="text-[14px] font-semibold text-[#1A1A1A]">{{
+              t.navbar.links[0].label
+            }}</span>
           </NuxtLink>
         </div>
 
@@ -149,7 +227,9 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- End side: action icons -->
-        <div class="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0 text-[#10161E]">
+        <div
+          class="flex items-center gap-2 sm:gap-3 lg:gap-4 shrink-0 text-[#10161E]"
+        >
           <!-- Search icon (mobile only) -->
           <button
             type="button"
@@ -160,11 +240,18 @@ onBeforeUnmount(() => {
             <i class="ri-search-line text-[20px]" />
           </button>
 
-          <button class="hover:opacity-80 transition-opacity" :aria-label="t.navbar.cart" @click="cartOpen = true">
+          <button
+            class="hover:opacity-80 transition-opacity"
+            :aria-label="t.navbar.cart"
+            @click="cartOpen = true"
+          >
             <i class="ri-shopping-cart-line text-[20px]" />
           </button>
 
-          <button class="hidden sm:block hover:opacity-80 transition-opacity" :aria-label="t.navbar.wishlist">
+          <button
+            class="hidden sm:block hover:opacity-80 transition-opacity"
+            :aria-label="t.navbar.wishlist"
+          >
             <i class="ri-heart-line text-[20px]" />
           </button>
 
@@ -211,8 +298,14 @@ onBeforeUnmount(() => {
                     {{ t.profile.initials }}
                   </div>
                   <div class="flex flex-col leading-tight">
-                    <span class="text-[14px] font-semibold" style="color: #10161e">{{ t.profile.greeting }}</span>
-                    <span class="text-[12px] text-[#9CA3AF] mt-0.5">{{ t.profile.username }}</span>
+                    <span
+                      class="text-[14px] font-semibold"
+                      style="color: #10161e"
+                      >{{ t.profile.greeting }}</span
+                    >
+                    <span class="text-[12px] text-[#9CA3AF] mt-0.5">{{
+                      t.profile.username
+                    }}</span>
                   </div>
                 </div>
 
@@ -247,7 +340,9 @@ onBeforeUnmount(() => {
                   @click="closeProfile"
                 >
                   <i class="ri-logout-box-r-line text-[18px]" />
-                  <span class="text-[14px] font-medium">{{ t.profile.logout }}</span>
+                  <span class="text-[14px] font-medium">{{
+                    t.profile.logout
+                  }}</span>
                 </button>
               </div>
             </transition>
@@ -268,14 +363,19 @@ onBeforeUnmount(() => {
 
     <!-- Bottom row: category links (desktop only) -->
     <div class="hidden lg:block border-t border-b border-[#CECECE]">
-      <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[42px] py-2 flex items-center">
+      <div
+        class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-[42px] py-2 flex items-center"
+      >
         <button
           type="button"
           class="flex items-center gap-1.5 text-[14px] font-semibold text-[#1A1A1A] hover:opacity-80 transition-opacity shrink-0"
           @click="openCategoryMenu"
         >
           <span>{{ t.navbar.mainCategory.label }}</span>
-          <i class="ri-arrow-down-s-line text-lg transition-transform duration-200" :class="{ 'rotate-180': categoryMenuOpen }" />
+          <i
+            class="ri-arrow-down-s-line text-lg transition-transform duration-200"
+            :class="{ 'rotate-180': categoryMenuOpen }"
+          />
         </button>
 
         <div class="w-px h-4 bg-[#CECECE] mx-4 lg:mx-6 shrink-0"></div>
@@ -297,7 +397,11 @@ onBeforeUnmount(() => {
     <LayoutCartDrawer :open="cartOpen" @close="cartOpen = false" />
 
     <!-- Search Modal -->
-    <SearchModal :open="searchModalOpen" :top="headerTop" @close="closeSearchModal" />
+    <SearchModal
+      :open="searchModalOpen"
+      :top="headerTop"
+      @close="closeSearchModal"
+    />
 
     <!-- Category Mega Menu -->
     <Teleport to="body">
@@ -330,7 +434,11 @@ onBeforeUnmount(() => {
         <div
           v-if="categoryMenuOpen"
           class="fixed z-[55] bg-white h-[610px]"
-          :style="{ top: headerBottom + 'px', left: 'calc(50% - 30vw)', width: '60vw' }"
+          :style="{
+            top: headerBottom + 'px',
+            left: 'calc(50% - 30vw)',
+            width: '60vw',
+          }"
           :dir="locale === 'ar' ? 'rtl' : 'ltr'"
         >
           <div class="flex gap-3 p-3 h-full">
@@ -381,11 +489,15 @@ onBeforeUnmount(() => {
       <!-- Drawer panel -->
       <transition
         enter-active-class="transition ease-out duration-300"
-        :enter-from-class="locale === 'ar' ? '-translate-x-full' : 'translate-x-full'"
+        :enter-from-class="
+          locale === 'ar' ? '-translate-x-full' : 'translate-x-full'
+        "
         enter-to-class="translate-x-0"
         leave-active-class="transition ease-in duration-200"
         leave-from-class="translate-x-0"
-        :leave-to-class="locale === 'ar' ? '-translate-x-full' : 'translate-x-full'"
+        :leave-to-class="
+          locale === 'ar' ? '-translate-x-full' : 'translate-x-full'
+        "
       >
         <div
           v-if="drawerOpen"
@@ -395,7 +507,9 @@ onBeforeUnmount(() => {
           aria-modal="true"
         >
           <!-- Drawer header -->
-          <div class="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5] shrink-0">
+          <div
+            class="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5] shrink-0"
+          >
             <NuxtLink :to="localePath('/')" @click="closeDrawer">
               <img
                 src="/images/brandLogo.png"
@@ -416,7 +530,9 @@ onBeforeUnmount(() => {
           <!-- Drawer body -->
           <div class="flex-1 flex flex-col gap-5 px-5 py-5">
             <!-- Search -->
-            <div class="h-[44px] bg-[#F8F8F8] border border-[#E5E5E5] rounded-[8px] flex items-center px-4 gap-2">
+            <div
+              class="h-[44px] bg-[#F8F8F8] border border-[#E5E5E5] rounded-[8px] flex items-center px-4 gap-2"
+            >
               <i class="ri-search-line text-lg text-[#9CA3AF]" />
               <input
                 v-model="searchQuery"
@@ -433,11 +549,20 @@ onBeforeUnmount(() => {
                 :key="card.label"
                 :to="localePath('/products')"
                 class="flex items-center justify-between rounded-[8px] px-3 py-2 hover:opacity-90 transition-opacity"
-                :style="{ backgroundColor: card.highlight ? '#FFDCBE' : '#F8F8F8' }"
+                :style="{
+                  backgroundColor: card.highlight ? '#FFDCBE' : '#F8F8F8',
+                }"
                 @click="closeDrawer"
               >
-                <span class="text-[12px] font-semibold text-[#1A1A1A] truncate">{{ card.label }}</span>
-                <img :src="card.img" :alt="card.label" class="object-cover rounded-[6px] shrink-0 w-9 h-8" />
+                <span
+                  class="text-[12px] font-semibold text-[#1A1A1A] truncate"
+                  >{{ card.label }}</span
+                >
+                <img
+                  :src="card.img"
+                  :alt="card.label"
+                  class="object-cover rounded-[6px] shrink-0 w-9 h-8"
+                />
               </NuxtLink>
 
               <NuxtLink
@@ -445,7 +570,9 @@ onBeforeUnmount(() => {
                 class="flex items-center justify-center rounded-[8px] py-2 hover:opacity-90 transition-opacity bg-[#F8F8F8]"
                 @click="closeDrawer"
               >
-                <span class="text-[13px] font-semibold text-[#1A1A1A]">{{ t.navbar.links[0].label }}</span>
+                <span class="text-[13px] font-semibold text-[#1A1A1A]">{{
+                  t.navbar.links[0].label
+                }}</span>
               </NuxtLink>
             </div>
 
@@ -484,8 +611,12 @@ onBeforeUnmount(() => {
                 {{ t.profile.initials }}
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-[14px] font-semibold text-[#10161E] truncate">{{ t.profile.greeting }}</p>
-                <p class="text-[12px] text-[#9CA3AF] truncate">{{ t.profile.username }}</p>
+                <p class="text-[14px] font-semibold text-[#10161E] truncate">
+                  {{ t.profile.greeting }}
+                </p>
+                <p class="text-[12px] text-[#9CA3AF] truncate">
+                  {{ t.profile.username }}
+                </p>
               </div>
             </div>
           </div>

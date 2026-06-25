@@ -7,7 +7,19 @@ const { t, locale, localePath } = useLocale();
 
 const slides = computed(() => t.value.banner.slides);
 
+const mobileBanners = [
+  "/images/mobileBanner1.png",
+  "/images/mobileBanner2.png",
+  "/images/mobileBanner3.png",
+  "/images/mobileBanner4.png",
+];
+
 const [emblaRef, emblaApi] = emblaCarouselVue({
+  loop: true,
+  direction: locale.value === "ar" ? "rtl" : "ltr",
+});
+
+const [mobileEmblaRef, mobileEmblaApi] = emblaCarouselVue({
   loop: true,
   direction: locale.value === "ar" ? "rtl" : "ltr",
 });
@@ -40,10 +52,43 @@ watchEffect(() => {
   emblaApi.value.on("select", onSelect);
   onSelect();
 });
+
+let mobileTimer: ReturnType<typeof setInterval> | null = null;
+
+onMounted(() => {
+  mobileTimer = setInterval(() => {
+    mobileEmblaApi.value?.scrollNext();
+  }, 4000);
+});
+
+onUnmounted(() => {
+  if (mobileTimer) clearInterval(mobileTimer);
+});
 </script>
 
 <template>
-  <section>
+  <!-- Mobile banner: 137px, full-width, no arrows, no dots -->
+  <section class="lg:hidden">
+    <div ref="mobileEmblaRef" class="overflow-hidden">
+      <div class="flex">
+        <NuxtLink
+          v-for="(image, i) in mobileBanners"
+          :key="i"
+          :to="localePath('/products')"
+          class="shrink-0 grow-0 basis-full h-[137px]"
+        >
+          <img
+            :src="image"
+            alt=""
+            class="w-full h-full object-cover"
+          />
+        </NuxtLink>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desktop banner -->
+  <section class="hidden lg:block">
     <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10">
       <div class="relative">
         <div ref="emblaRef" class="overflow-hidden rounded-[8px]">
@@ -60,23 +105,6 @@ watchEffect(() => {
                 :alt="slide.title"
                 class="absolute inset-0 w-full h-full object-cover"
               />
-
-              <!-- Mobile: bottom overlay (centered, full-width) -->
-              <div
-                class="lg:hidden absolute inset-x-0 bottom-0 flex flex-col items-center justify-end pb-4 px-4 text-white bg-gradient-to-t from-black/60 to-transparent pt-10"
-              >
-                <h2 class="text-[18px] sm:text-[24px] font-bold leading-tight text-center drop-shadow-md flex flex-col gap-1">
-                  <span class="block">{{ slide.title }}</span>
-                  <span class="block">{{ slide.subtitle }}</span>
-                </h2>
-                <button
-                  type="button"
-                  class="mt-3 w-[140px] sm:w-[160px] h-[38px] sm:h-[44px] rounded-[8px] text-white text-[13px] sm:text-[14px] font-semibold hover:opacity-90 transition-opacity"
-                  style="background: linear-gradient(90deg, #ef7e20 0%, #ffca9e 100%)"
-                >
-                  {{ t.banner.shopNow }}
-                </button>
-              </div>
 
               <!-- Desktop: side overlay -->
               <div
