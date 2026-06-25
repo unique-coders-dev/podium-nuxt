@@ -121,6 +121,8 @@ const paymentOptions = computed(() => [
 ]);
 
 const currency = computed(() => t.value.cart.currency);
+
+const hideBottomBar = useState<boolean>("hideBottomBar", () => false);
 </script>
 
 <template>
@@ -134,7 +136,9 @@ const currency = computed(() => t.value.cart.currency);
         class="bg-white shadow-[0px_4px_20px_0px_#64646426] p-6"
       >
         <div class="flex flex-col items-center">
+          <NuxtLink :to="localePath('/')">
           <img src="/images/brandLogo.png" alt="Podium" class="h-9 w-auto" />
+        </NuxtLink>
           <div dir="ltr" class="mt-3 flex items-center gap-1.5">
             <img
               v-for="pay in headerPayments"
@@ -711,10 +715,14 @@ const currency = computed(() => t.value.cart.currency);
     </div>
 
     <!-- MOBILE -->
-    <div class="lg:hidden px-4 pt-4">
-      <!-- Logo + payments -->
-      <div class="flex flex-col items-center pb-4 border-b border-[#E8E8E8]">
-        <img src="/images/brandLogo.png" alt="Podium" class="h-8 w-auto" />
+    <div class="lg:hidden bg-white px-4 py-4">
+      <!-- Logo + payments (full-width white card with shadow) -->
+      <div
+        class="-mx-4 -mt-4 mb-4 bg-white shadow-[0px_4px_20px_0px_#64646426] flex flex-col items-center py-4 px-4"
+      >
+        <NuxtLink :to="localePath('/')">
+          <img src="/images/brandLogo.png" alt="Podium" class="h-8 w-auto" />
+        </NuxtLink>
         <div
           dir="ltr"
           class="mt-2.5 flex items-center gap-1.5 flex-wrap justify-center"
@@ -1138,66 +1146,10 @@ const currency = computed(() => t.value.cart.currency);
         />
       </div>
 
-      <!-- Progress + Totals -->
-      <div class="mt-5 pt-5 border-t border-[#E8E8E8]">
-        <p class="m-0 text-[12px] text-[#091019]">
-          {{ t.checkout.freeShippingProgress }}
-        </p>
-        <div
-          class="mt-2 h-[5px] rounded-full bg-[#E8E8E8] relative overflow-hidden"
-        >
-          <div
-            class="absolute inset-y-0 start-0 w-[6%] rounded-full bg-[#10161E]"
-          />
-        </div>
-        <div class="mt-4 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[13px] font-semibold text-[#091019]">{{
-              t.checkout.subtotal
-            }}</span>
-            <span dir="ltr" class="text-[13px] font-bold text-[#091019]"
-              >57.49 {{ currency }}</span
-            >
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-[13px] font-semibold text-[#091019]">{{
-              t.checkout.shippingLabel
-            }}</span>
-            <span dir="ltr" class="text-[13px] font-bold text-[#091019]"
-              >57.49 {{ currency }}</span
-            >
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-[13px] font-semibold text-[#091019]">{{
-              t.checkout.total
-            }}</span>
-            <span dir="ltr" class="text-[13px] font-bold text-[#091019]"
-              >57.49 {{ currency }}</span
-            >
-          </div>
-          <p class="m-0 text-[11px] text-[#64768C]">{{ t.checkout.taxNote }}</p>
-        </div>
-      </div>
-
       <!-- Reward + Wallet cards -->
-      <div class="mt-4 grid grid-cols-2 gap-3">
+      <div class="mt-4 flex flex-col gap-3">
         <button
-          class="flex flex-col items-center justify-center gap-2 py-5 rounded-[16px] border border-[#EF7E20] bg-white"
-        >
-          <img
-            src="/images/reward.gif"
-            alt=""
-            class="w-10 h-10 object-contain"
-          />
-          <span class="text-[13px] font-semibold text-[#EF7E20]">{{
-            t.checkout.useReward
-          }}</span>
-          <span dir="ltr" class="text-[13px] font-bold text-[#EF7E20]"
-            >20 {{ currency }}</span
-          >
-        </button>
-        <button
-          class="flex flex-col items-center justify-center gap-2 py-5 rounded-[16px] border border-[#EF7E20] bg-white"
+          class="w-full h-[102px] flex flex-col items-center justify-center gap-2 rounded-[8px] border border-[#EF7E20] bg-white"
         >
           <img
             src="/images/wallet.gif"
@@ -1207,20 +1159,92 @@ const currency = computed(() => t.value.cart.currency);
           <span class="text-[13px] font-semibold text-[#EF7E20]">{{
             t.checkout.useWallet
           }}</span>
-          <span dir="ltr" class="text-[13px] font-bold text-[#EF7E20]"
+          <span class="text-[13px] font-bold text-[#EF7E20]"
             >50 {{ currency }}</span
+          >
+        </button>
+        <button
+          class="w-full h-[102px] flex flex-col items-center justify-center gap-2 rounded-[8px] border border-[#EF7E20] bg-white"
+        >
+          <img
+            src="/images/reward.gif"
+            alt=""
+            class="w-10 h-10 object-contain"
+          />
+          <span class="text-[13px] font-semibold text-[#EF7E20]">{{
+            t.checkout.useReward
+          }}</span>
+          <span class="text-[13px] font-bold text-[#EF7E20]"
+            >20 {{ currency }}</span
           >
         </button>
       </div>
 
-      <!-- Pay Now -->
-      <button
-        class="mt-4 mb-8 w-full h-12 bg-[#EF7E20] text-white text-[14px] font-semibold"
-        @click="router.push(localePath('/checkout/success'))"
-      >
-        {{ t.checkout.payNow }}
-      </button>
     </div>
+
+    <!-- Spacer outside white bg so dot texture shows below the page -->
+    <div class="lg:hidden h-[200px]"></div>
+
+    <!-- Mobile fixed bottom bar (riyaEcom style) -->
+    <Teleport to="body">
+      <div
+        class="lg:hidden fixed bottom-[62px] inset-x-0 z-40 bg-white border-t border-[#E8E8E8] px-4 pt-3 pb-3 transition-transform duration-300 ease-out"
+        :class="hideBottomBar ? 'translate-y-[62px]' : 'translate-y-0'"
+      >
+        <!-- Free shipping progress -->
+        <p class="m-0 text-[11px] text-[#091019]">
+          {{ t.checkout.freeShippingProgress }}
+        </p>
+        <div
+          class="mt-1.5 h-[4px] rounded-full bg-[#E8E8E8] relative overflow-hidden mb-3"
+        >
+          <div
+            class="absolute inset-y-0 start-0 w-[6%] rounded-full bg-[#EF7E20]"
+          />
+        </div>
+        <!-- Totals -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-semibold text-[#091019]">{{
+              t.checkout.subtotal
+            }}</span>
+            <span
+              dir="ltr"
+              class="text-[12px] font-bold text-[#091019]"
+              >57.49 {{ currency }}</span
+            >
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-semibold text-[#091019]">{{
+              t.checkout.shippingLabel
+            }}</span>
+            <span
+              dir="ltr"
+              class="text-[12px] font-bold text-[#091019]"
+              >57.49 {{ currency }}</span
+            >
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-semibold text-[#091019]">{{
+              t.checkout.total
+            }}</span>
+            <span
+              dir="ltr"
+              class="text-[12px] font-bold text-[#091019]"
+              >57.49 {{ currency }}</span
+            >
+          </div>
+          <p class="m-0 text-[10px] text-[#64768C]">{{ t.checkout.taxNote }}</p>
+        </div>
+        <!-- Pay Now -->
+        <button
+          class="mt-2.5 w-full h-11 rounded-[8px] bg-[#EF7E20] text-white text-[14px] font-semibold"
+          @click="router.push(localePath('/checkout/success'))"
+        >
+          {{ t.checkout.payNow }}
+        </button>
+      </div>
+    </Teleport>
 
     <CheckoutLoginModal
       :open="isLoginOpen"

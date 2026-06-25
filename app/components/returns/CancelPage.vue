@@ -73,14 +73,16 @@ const continueShopping = () => {
 onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
+
+const hideBottomBar = useState<boolean>("hideBottomBar", () => false);
 </script>
 
 <template>
-  <main class="min-h-[80vh] py-6 px-4">
+  <main class="min-h-[80vh] pt-6 pb-[140px] lg:pb-6 px-4">
     <div class="max-w-[504px] mx-auto flex flex-col gap-6">
       <!-- Warning text -->
       <p
-        class="m-0 text-[16px] font-medium text-[#D4342A] leading-relaxed"
+        class="m-0 text-[13px] lg:text-[16px] font-medium text-[#D4342A] leading-relaxed"
       >
         {{ strings.warning }}
       </p>
@@ -173,8 +175,8 @@ onBeforeUnmount(() => {
           }}</span>
         </div>
 
-        <!-- Buttons -->
-        <div class="flex justify-end gap-3 mt-6">
+        <!-- Buttons (desktop only) -->
+        <div class="hidden lg:flex justify-end gap-3 mt-6">
           <button
             type="button"
             class="h-12 px-6 bg-white border border-[#EF7E20] text-[#EF7E20] text-[14px] hover:bg-[#FFF5EC] transition-colors"
@@ -192,6 +194,29 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+
+    <!-- Mobile fixed bottom action buttons -->
+    <Teleport to="body">
+      <div
+        class="lg:hidden fixed bottom-[62px] inset-x-0 z-40 bg-white border-t border-[#E8E8E8] px-3 py-3 flex gap-3 transition-transform duration-300 ease-out"
+        :class="hideBottomBar ? 'translate-y-[62px]' : 'translate-y-0'"
+      >
+        <button
+          type="button"
+          class="flex-1 h-9 bg-[#EF7E20] text-white text-[14px] hover:opacity-90 transition-opacity"
+          @click="confirmCancel"
+        >
+          {{ strings.confirmCancel }}
+        </button>
+        <button
+          type="button"
+          class="flex-1 h-9 bg-white border border-[#EF7E20] text-[#EF7E20] text-[14px] hover:bg-[#FFF5EC] transition-colors"
+          @click="goBack"
+        >
+          {{ strings.back }}
+        </button>
+      </div>
+    </Teleport>
 
     <!-- Cancellation Success Modal -->
     <Teleport to="body">

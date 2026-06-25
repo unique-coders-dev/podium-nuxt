@@ -218,11 +218,61 @@ const transactions = computed(() => {
         </div>
       </div>
 
-      <!-- Stats row -->
-      <div class="mt-3 mx-4 flex gap-3">
-        <div v-for="stat in stats" :key="stat.label" class="flex-1 bg-white rounded-[12px] px-3 py-3 shadow-[0px_4px_20px_0px_#64646412] flex flex-col items-center gap-1.5">
-          <span dir="ltr" class="text-[13px] font-bold text-[#EF7E20] inline-flex items-center gap-0.5">{{ t.cart.currency }} {{ stat.value }}</span>
-          <span class="text-[10px] text-[#64768C] text-center leading-tight">{{ stat.label }}</span>
+      <!-- Search box -->
+      <div class="mt-3 mx-4">
+        <div class="flex items-center gap-2 bg-white rounded-[10px] px-4 h-[44px]">
+          <i class="ri-search-line text-base text-[#768495] shrink-0" />
+          <input
+            v-model="search"
+            type="text"
+            :placeholder="t.account.walletSearch"
+            class="flex-1 min-w-0 bg-transparent border-0 text-[14px] text-[#091019] placeholder:text-[#768495] outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Excel / PDF / Filter buttons -->
+      <div class="mt-3 mx-4 grid grid-cols-3 gap-3">
+        <button
+          type="button"
+          class="flex items-center justify-center gap-2 border border-[#64768C] rounded-[10px] h-[44px] text-[14px] text-[#091019]"
+        >
+          <span>{{ t.account.filterBy }}</span>
+          <i class="ri-equalizer-line text-base" />
+        </button>
+        <button
+          dir="ltr"
+          type="button"
+          class="flex items-center justify-center gap-2 border border-[#64768C] rounded-[10px] h-[44px] text-[14px] text-[#091019]"
+        >
+          <span>PDF</span>
+          <i class="ri-download-line text-base" />
+        </button>
+        <button
+          dir="ltr"
+          type="button"
+          class="flex items-center justify-center gap-2 border border-[#64768C] rounded-[10px] h-[44px] text-[14px] text-[#091019]"
+        >
+          <span>Excel</span>
+          <i class="ri-download-line text-base" />
+        </button>
+      </div>
+
+      <!-- Stat labels + amount cards -->
+      <div class="mt-3 mx-4 grid grid-cols-3 gap-3">
+        <div
+          v-for="stat in stats"
+          :key="stat.label"
+          class="flex flex-col items-center gap-2"
+        >
+          <span class="text-[12px] text-[#091019] text-center leading-tight">
+            {{ stat.label }}
+          </span>
+          <span
+            class="w-full text-center border border-[#E8E8E8] rounded-[8px] py-2 text-[13px] text-[#EF7E20] bg-white"
+          >
+            {{ t.cart.currency }} {{ stat.value }}
+          </span>
         </div>
       </div>
 

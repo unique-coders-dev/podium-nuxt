@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t, locale, localePath } = useLocale();
+const route = useRoute();
 
 const searchQuery = ref("");
 const profileOpen = ref(false);
@@ -7,6 +8,72 @@ const drawerOpen = ref(false);
 const cartOpen = ref(false);
 const categoryMenuOpen = ref(false);
 const searchModalOpen = ref(false);
+
+const drawerCategories = computed(() =>
+  locale.value === "ar"
+    ? [
+        { key: "clothing", label: "ملابس" },
+        { key: "shoes", label: "أحذية" },
+        { key: "accessories", label: "إكسسوارات" },
+        { key: "bags", label: "حقائب" },
+        { key: "brands", label: "العلامات التجارية" },
+        { key: "sports", label: "رياضة" },
+        { key: "new", label: "وصل حديثاً" },
+        { key: "featured", label: "مميز" },
+        { key: "sale", label: "تخفيضات" },
+      ]
+    : [
+        { key: "clothing", label: "Clothing" },
+        { key: "shoes", label: "Shoes" },
+        { key: "accessories", label: "Accessories" },
+        { key: "bags", label: "Bags" },
+        { key: "brands", label: "Brands" },
+        { key: "sports", label: "Sports" },
+        { key: "new", label: "New Arrivals" },
+        { key: "featured", label: "Featured" },
+        { key: "sale", label: "Sale" },
+      ],
+);
+
+const drawerLabels = computed(() =>
+  locale.value === "ar"
+    ? { categories: "الأقسام", women: "النساء" }
+    : { categories: "Categories", women: "Women" },
+);
+
+const drawerGenderOptions = computed(() =>
+  locale.value === "ar"
+    ? [
+        { key: "women", label: "النساء" },
+        { key: "men", label: "الرجال" },
+        { key: "kids", label: "الأطفال" },
+      ]
+    : [
+        { key: "women", label: "Women" },
+        { key: "men", label: "Men" },
+        { key: "kids", label: "Kids" },
+      ],
+);
+
+const drawerGenderOpen = ref(false);
+const drawerGender = ref<"women" | "men" | "kids">("women");
+const drawerGenderLabel = computed(
+  () =>
+    drawerGenderOptions.value.find((g) => g.key === drawerGender.value)?.label
+    ?? drawerGenderOptions.value[0].label,
+);
+
+const toggleDrawerGender = () => {
+  drawerGenderOpen.value = !drawerGenderOpen.value;
+};
+const selectDrawerGender = (key: "women" | "men" | "kids") => {
+  drawerGender.value = key;
+  drawerGenderOpen.value = false;
+};
+
+const drawerEndIcon = computed(() =>
+  locale.value === "ar" ? "ri-arrow-left-s-line" : "ri-arrow-right-s-line",
+);
 
 const mobileCategoryTabs = computed(() =>
   locale.value === "ar"
@@ -28,6 +95,18 @@ const mobileCategoryTabs = computed(() =>
       ],
 );
 const activeMobileTab = ref<string>("home");
+
+watch(
+  () => route.path,
+  (path) => {
+    if (path.includes("/categories")) {
+      activeMobileTab.value = "women";
+    } else if (path === localePath("/") || path === "/") {
+      activeMobileTab.value = "home";
+    }
+  },
+  { immediate: true },
+);
 const profileWrapper = ref<HTMLElement | null>(null);
 const headerRef = ref<HTMLElement | null>(null);
 const headerBottom = ref(0);
@@ -490,135 +569,100 @@ onBeforeUnmount(() => {
       <transition
         enter-active-class="transition ease-out duration-300"
         :enter-from-class="
-          locale === 'ar' ? '-translate-x-full' : 'translate-x-full'
+          locale === 'ar' ? 'translate-x-full' : '-translate-x-full'
         "
         enter-to-class="translate-x-0"
         leave-active-class="transition ease-in duration-200"
         leave-from-class="translate-x-0"
         :leave-to-class="
-          locale === 'ar' ? '-translate-x-full' : 'translate-x-full'
+          locale === 'ar' ? 'translate-x-full' : '-translate-x-full'
         "
       >
         <div
           v-if="drawerOpen"
-          :class="locale === 'ar' ? 'left-0' : 'right-0'"
-          class="fixed top-0 h-full w-[300px] sm:w-[340px] bg-white z-[70] lg:hidden flex flex-col shadow-2xl overflow-y-auto"
+          :class="locale === 'ar' ? 'right-0' : 'left-0'"
+          class="fixed top-0 h-full w-[300px] sm:w-[340px] dot-bg z-[70] lg:hidden flex flex-col shadow-2xl"
           role="dialog"
           aria-modal="true"
         >
-          <!-- Drawer header -->
+          <!-- Drawer header: 109px white card with shadow -->
           <div
-            class="flex items-center justify-between px-5 py-4 border-b border-[#E5E5E5] shrink-0"
+            class="bg-white shadow-[0px_4px_20px_0px_#64646426] shrink-0 h-[109px] flex flex-col justify-between px-5 py-4"
           >
-            <NuxtLink :to="localePath('/')" @click="closeDrawer">
-              <img
-                src="/images/brandLogo.png"
-                :alt="t.siteName"
-                class="object-contain w-[110px] h-[40px]"
-              />
-            </NuxtLink>
-            <button
-              type="button"
-              class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#F8F8F8] transition-colors"
-              aria-label="Close menu"
-              @click="closeDrawer"
-            >
-              <i class="ri-close-line text-[22px] text-[#1A1A1A]" />
-            </button>
-          </div>
-
-          <!-- Drawer body -->
-          <div class="flex-1 flex flex-col gap-5 px-5 py-5">
-            <!-- Search -->
-            <div
-              class="h-[44px] bg-[#F8F8F8] border border-[#E5E5E5] rounded-[8px] flex items-center px-4 gap-2"
-            >
-              <i class="ri-search-line text-lg text-[#9CA3AF]" />
-              <input
-                v-model="searchQuery"
-                type="text"
-                :placeholder="t.navbar.searchPlaceholder"
-                class="flex-1 min-w-0 bg-transparent border-0 outline-none focus:ring-0 text-[13px] text-[#1A1A1A] placeholder:text-[#9CA3AF]"
-              />
-            </div>
-
-            <!-- Nav cards -->
-            <div class="grid grid-cols-2 gap-3">
-              <NuxtLink
-                v-for="card in t.navbar.cards"
-                :key="card.label"
-                :to="localePath('/products')"
-                class="flex items-center justify-between rounded-[8px] px-3 py-2 hover:opacity-90 transition-opacity"
-                :style="{
-                  backgroundColor: card.highlight ? '#FFDCBE' : '#F8F8F8',
-                }"
-                @click="closeDrawer"
-              >
-                <span
-                  class="text-[12px] font-semibold text-[#1A1A1A] truncate"
-                  >{{ card.label }}</span
-                >
+            <!-- Top row: logo + close X (swapped) -->
+            <div class="flex items-center justify-between">
+              <NuxtLink :to="localePath('/')" @click="closeDrawer">
                 <img
-                  :src="card.img"
-                  :alt="card.label"
-                  class="object-cover rounded-[6px] shrink-0 w-9 h-8"
+                  src="/images/brandLogo.png"
+                  :alt="t.siteName"
+                  class="object-contain h-[26px] w-auto"
                 />
               </NuxtLink>
-
-              <NuxtLink
-                :to="localePath('/products')"
-                class="flex items-center justify-center rounded-[8px] py-2 hover:opacity-90 transition-opacity bg-[#F8F8F8]"
+              <button
+                type="button"
+                class="w-8 h-8 flex items-center justify-center hover:opacity-80 transition-opacity"
+                aria-label="Close menu"
                 @click="closeDrawer"
               >
-                <span class="text-[13px] font-semibold text-[#1A1A1A]">{{
-                  t.navbar.links[0].label
-                }}</span>
-              </NuxtLink>
+                <i class="ri-close-line text-[22px] text-[#1A1A1A]" />
+              </button>
             </div>
 
-            <!-- Main category + links -->
-            <div class="border-t border-[#E5E5E5] pt-4">
-              <NuxtLink
-                :to="localePath('/products')"
-                class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#1A1A1A] hover:opacity-80 mb-3"
-                @click="closeDrawer"
-              >
-                <span>{{ t.navbar.mainCategory.label }}</span>
-                <i class="ri-arrow-down-s-line text-lg" />
-              </NuxtLink>
-
-              <nav class="flex flex-col gap-3">
-                <NuxtLink
-                  v-for="link in t.navbar.links"
-                  :key="link.label"
-                  :to="localePath('/products')"
-                  class="text-[13px] font-medium text-[#686F77] hover:text-[#1A1A1A] transition-colors"
-                  @click="closeDrawer"
+            <!-- Bottom row: "Categories" label + women dropdown pill -->
+            <div class="flex items-center justify-between">
+              <span class="text-[14px] text-[#091019]">{{
+                drawerLabels.categories
+              }}</span>
+              <div class="relative">
+                <button
+                  type="button"
+                  class="flex items-center gap-1 px-3 py-1 border border-[#E5E5E5] rounded-[6px] text-[12px] text-[#091019] bg-white"
+                  @click="toggleDrawerGender"
                 >
-                  {{ link.label }}
-                </NuxtLink>
-              </nav>
+                  <span>{{ drawerGenderLabel }}</span>
+                  <i
+                    class="ri-arrow-down-s-line text-[16px] transition-transform"
+                    :class="{ 'rotate-180': drawerGenderOpen }"
+                  />
+                </button>
+                <div
+                  v-if="drawerGenderOpen"
+                  class="absolute end-0 top-full mt-1 w-[120px] h-[110px] bg-white rounded-[8px] shadow-[0px_4px_20px_0px_#64646426] z-10 flex flex-col"
+                >
+                  <button
+                    v-for="(g, idx) in drawerGenderOptions"
+                    :key="g.key"
+                    type="button"
+                    class="flex-1 flex items-center justify-between px-3 text-[13px] text-[#091019]"
+                    :class="{ 'border-b border-[#E5E5E5]': idx < drawerGenderOptions.length - 1 }"
+                    @click="selectDrawerGender(g.key as 'women' | 'men' | 'kids')"
+                  >
+                    <span>{{ g.label }}</span>
+                    <i
+                      v-if="drawerGender === g.key"
+                      class="ri-arrow-down-s-line text-[16px]"
+                    />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Drawer footer: profile -->
-          <div class="shrink-0 border-t border-[#E5E5E5] px-5 py-4">
-            <div class="flex items-center gap-3">
-              <div
-                class="w-9 h-9 rounded-full flex items-center justify-center text-white text-[13px] font-semibold shrink-0"
-                style="background-color: #ef7e20"
-              >
-                {{ t.profile.initials }}
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-[14px] font-semibold text-[#10161E] truncate">
-                  {{ t.profile.greeting }}
-                </p>
-                <p class="text-[12px] text-[#9CA3AF] truncate">
-                  {{ t.profile.username }}
-                </p>
-              </div>
-            </div>
+          <!-- Category list (no bg, no dividers, tighter spacing) -->
+          <div class="flex-1 overflow-y-auto">
+            <NuxtLink
+              v-for="cat in drawerCategories"
+              :key="cat.key"
+              :to="localePath('/products')"
+              class="flex items-center justify-between px-5 py-2.5 hover:opacity-80 transition-opacity"
+              @click="closeDrawer"
+            >
+              <span class="text-[14px] text-[#091019]">{{ cat.label }}</span>
+              <i
+                :class="drawerEndIcon"
+                class="text-[20px] text-[#091019]"
+              />
+            </NuxtLink>
           </div>
         </div>
       </transition>

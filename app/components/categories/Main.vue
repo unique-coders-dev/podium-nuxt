@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { locale } = useLocale();
+const { locale, localePath } = useLocale();
 
 const strings = computed(() =>
   locale.value === "ar"
@@ -91,13 +91,19 @@ const brandImages = [
 ];
 
 const activeSidebar = ref(0);
+
+const hideTopBar = useState<boolean>("hideTopBar", () => false);
+const mainTop = computed(() => (hideTopBar.value ? "87px" : "131px"));
 </script>
 
 <template>
-  <main class="min-h-screen">
-    <div class="flex items-start">
-      <!-- Sidebar (start side: right in RTL, left in LTR) -->
-      <aside class="w-[105px] shrink-0 bg-white sticky top-[80px] h-[calc(100vh-80px)] overflow-y-auto">
+  <main
+    class="fixed inset-x-0 bottom-[62px] z-[1] bg-white overflow-hidden transition-[top] duration-300 ease-in-out"
+    :style="{ top: mainTop }"
+  >
+    <div class="flex items-stretch h-full">
+      <!-- Sidebar (start side: right in RTL, left in LTR) — fixed, no scroll -->
+      <aside class="w-[105px] shrink-0 bg-white h-full overflow-y-auto">
         <ul class="flex flex-col">
           <li v-for="(name, idx) in strings.sidebar" :key="idx">
             <button
@@ -116,17 +122,18 @@ const activeSidebar = ref(0);
         </ul>
       </aside>
 
-      <!-- Main content -->
-      <div class="flex-1 min-w-0 px-3 py-3">
+      <!-- Main content — scrolls independently with extra bottom breathing room -->
+      <div class="flex-1 min-w-0 h-full overflow-y-auto px-3 pt-3 pb-8">
         <!-- Shop by Category -->
         <h2 class="text-[14px] text-black text-end mb-3">
           {{ strings.shopByCategory }}
         </h2>
         <div class="grid grid-cols-3 gap-x-2 gap-y-3">
-          <div
+          <NuxtLink
             v-for="(name, idx) in strings.items"
             :key="`cat-${idx}`"
-            class="flex flex-col items-center"
+            :to="localePath('/products')"
+            class="flex flex-col items-center hover:opacity-90 transition-opacity"
           >
             <div
               class="w-[80px] h-[70px] overflow-hidden rounded-[4px] bg-[#EAEAEA]"
@@ -140,7 +147,7 @@ const activeSidebar = ref(0);
             <p class="mt-1 text-[10px] text-[#10161E] text-center">
               {{ name }}
             </p>
-          </div>
+          </NuxtLink>
         </div>
 
         <!-- Shop by Brand -->
@@ -148,17 +155,18 @@ const activeSidebar = ref(0);
           {{ strings.shopByBrand }}
         </h2>
         <div class="grid grid-cols-3 gap-x-2 gap-y-3">
-          <div
+          <NuxtLink
             v-for="(img, idx) in brandImages"
             :key="`brand-${idx}`"
-            class="w-[80px] h-[70px] overflow-hidden rounded-[4px] bg-[#EAEAEA] flex items-center justify-center mx-auto"
+            :to="localePath('/products')"
+            class="w-[80px] h-[70px] overflow-hidden rounded-[4px] bg-[#EAEAEA] flex items-center justify-center mx-auto hover:opacity-90 transition-opacity"
           >
             <img
               :src="img"
               alt=""
               class="max-w-full max-h-full object-contain p-2"
             />
-          </div>
+          </NuxtLink>
         </div>
       </div>
     </div>

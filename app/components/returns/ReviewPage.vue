@@ -13,8 +13,7 @@ const strings = computed(() =>
         purchaseDate: "تاريخ الشراء",
         purchaseDateValue: "23 فبراير 2024، 08:00 مساءً",
         productNameLabel: "اسم المنتج",
-        productNameValue:
-          "قميص رجالي بأكمام طويلة مطبوع بقصة عادية...",
+        productNameValue: "قميص رجالي بأكمام طويلة مطبوع بقصة عادية...",
         orderStatusLabel: "حالة الطلب",
         orderStatusValue: "قيد المعالجة",
         returnOptionsTitle: "خيارات إرجاع المنتج",
@@ -30,8 +29,7 @@ const strings = computed(() =>
         confirmCancel: "تأكيد الإلغاء",
         qty: "الكمية",
         currency: "ريال سعودي",
-        productName:
-          "قميص رجالي بأكمام طويلة مطبوع بقصة عادية وتفاصيل جيب",
+        productName: "قميص رجالي بأكمام طويلة مطبوع بقصة عادية وتفاصيل جيب",
         selectedReasons: [
           "المقاس غير مناسب",
           "اللون أو التصميم يختلف عن الصور",
@@ -46,8 +44,7 @@ const strings = computed(() =>
         purchaseDate: "Purchase Date",
         purchaseDateValue: "23 February 2024, 08:00 PM",
         productNameLabel: "Product Name",
-        productNameValue:
-          "Men's long-sleeve printed shirt with regular fit...",
+        productNameValue: "Men's long-sleeve printed shirt with regular fit...",
         orderStatusLabel: "Order Status",
         orderStatusValue: "Processing",
         returnOptionsTitle: "Product Return Options",
@@ -82,11 +79,15 @@ const shippingMethod = ref<"store" | "company">("company");
 
 const goBack = () => router.push(localePath("/returns/success"));
 const confirmCancel = () => router.push(localePath("/returns/cancel"));
+
+const hideBottomBar = useState<boolean>("hideBottomBar", () => false);
 </script>
 
 <template>
-  <main class="min-h-[80vh] py-6 px-4">
-    <div class="max-w-[1100px] mx-auto grid grid-cols-2 gap-5 items-start">
+  <main class="min-h-[80vh] pt-6 pb-[140px] lg:pb-6 px-4">
+    <div
+      class="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-start"
+    >
       <!-- Start column (right in RTL): Product Details + Return Reasons + buttons -->
       <div class="flex flex-col gap-4">
         <!-- Product Details Card -->
@@ -100,11 +101,7 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
               :key="p.id"
               class="flex items-center gap-3 cursor-pointer"
             >
-              <input
-                v-model="p.selected"
-                type="checkbox"
-                class="chk"
-              />
+              <input v-model="p.selected" type="checkbox" class="chk" />
               <img
                 :src="p.image"
                 :alt="strings.productName"
@@ -138,16 +135,14 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
               :key="reason"
               class="flex items-start gap-2"
             >
-              <span
-                class="w-1 h-1 rounded-full bg-[#686F77] mt-2.5 shrink-0"
-              />
+              <span class="w-1 h-1 rounded-full bg-[#686F77] mt-2.5 shrink-0" />
               <span class="text-[14px] text-[#686F77]">{{ reason }}</span>
             </li>
           </ul>
         </div>
 
-        <!-- Action buttons -->
-        <div class="flex gap-3 mt-1">
+        <!-- Action buttons (desktop only) -->
+        <div class="hidden lg:flex gap-3 mt-1">
           <button
             type="button"
             class="h-12 px-8 bg-[#EF7E20] text-white text-[14px] hover:opacity-90 transition-opacity"
@@ -173,35 +168,35 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
             {{ strings.orderDetailsTitle }}
           </h3>
           <div class="flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3">
-              <span class="text-[14px] text-[#686F77]">{{
+            <div class="flex items-start gap-13">
+              <span class="text-[14px] text-[#686F77] shrink-0">{{
                 strings.orderNumber
               }}</span>
-              <span class="text-[14px] text-[#091019] text-start" dir="ltr">{{
+              <span class="text-[14px] text-[#091019] text-start flex-1">{{
                 strings.orderNumberValue
               }}</span>
             </div>
-            <div class="flex items-start justify-between gap-3">
-              <span class="text-[14px] text-[#686F77]">{{
+            <div class="flex items-start gap-13">
+              <span class="text-[14px] text-[#686F77] shrink-0">{{
                 strings.purchaseDate
               }}</span>
-              <span class="text-[14px] text-[#091019] text-start">{{
+              <span class="text-[14px] text-[#091019] text-start flex-1">{{
                 strings.purchaseDateValue
               }}</span>
             </div>
-            <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-13">
               <span class="text-[14px] text-[#686F77] shrink-0">{{
                 strings.productNameLabel
               }}</span>
-              <span
-                class="text-[14px] text-[#091019] text-start max-w-[60%]"
-              >{{ strings.productNameValue }}</span>
+              <span class="text-[14px] text-[#091019] text-start flex-1">{{
+                strings.productNameValue
+              }}</span>
             </div>
-            <div class="flex items-start justify-between gap-3">
-              <span class="text-[14px] text-[#686F77]">{{
+            <div class="flex items-start gap-13">
+              <span class="text-[14px] text-[#686F77] shrink-0">{{
                 strings.orderStatusLabel
               }}</span>
-              <span class="text-[14px] text-[#C1B41C] text-start">{{
+              <span class="text-[14px] text-[#C1B41C] text-start flex-1">{{
                 strings.orderStatusValue
               }}</span>
             </div>
@@ -214,9 +209,7 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
             {{ strings.returnOptionsTitle }}
           </h3>
           <div class="flex flex-col gap-1">
-            <label
-              class="flex items-center gap-3 py-2 cursor-pointer"
-            >
+            <label class="flex items-center gap-3 py-2 cursor-pointer">
               <input
                 v-model="returnOption"
                 type="radio"
@@ -227,9 +220,7 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
                 strings.walletBalance
               }}</span>
             </label>
-            <label
-              class="flex items-center gap-3 py-2 cursor-pointer"
-            >
+            <label class="flex items-center gap-3 py-2 cursor-pointer">
               <input
                 v-model="returnOption"
                 type="radio"
@@ -249,9 +240,7 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
             {{ strings.shippingMethodTitle }}
           </h3>
           <div class="flex flex-col gap-1">
-            <label
-              class="flex items-center gap-3 py-2 cursor-pointer"
-            >
+            <label class="flex items-center gap-3 py-2 cursor-pointer">
               <input
                 v-model="shippingMethod"
                 type="radio"
@@ -262,9 +251,7 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
                 strings.returnToStore
               }}</span>
             </label>
-            <label
-              class="flex items-center gap-3 py-2 cursor-pointer"
-            >
+            <label class="flex items-center gap-3 py-2 cursor-pointer">
               <input
                 v-model="shippingMethod"
                 type="radio"
@@ -300,6 +287,29 @@ const confirmCancel = () => router.push(localePath("/returns/cancel"));
         </div>
       </div>
     </div>
+
+    <!-- Mobile fixed bottom action buttons -->
+    <Teleport to="body">
+      <div
+        class="lg:hidden fixed bottom-[62px] inset-x-0 z-40 bg-white border-t border-[#E8E8E8] px-3 py-3 flex gap-3 transition-transform duration-300 ease-out"
+        :class="hideBottomBar ? 'translate-y-[62px]' : 'translate-y-0'"
+      >
+        <button
+          type="button"
+          class="flex-1 h-9 bg-[#EF7E20] text-white text-[14px] hover:opacity-90 transition-opacity"
+          @click="confirmCancel"
+        >
+          {{ strings.confirmCancel }}
+        </button>
+        <button
+          type="button"
+          class="flex-1 h-9 bg-white border border-[#EF7E20] text-[#EF7E20] text-[14px] hover:bg-[#FFF5EC] transition-colors"
+          @click="goBack"
+        >
+          {{ strings.back }}
+        </button>
+      </div>
+    </Teleport>
   </main>
 </template>
 

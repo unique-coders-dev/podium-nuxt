@@ -32,10 +32,33 @@ const handleShareClickOutside = (e: MouseEvent) => {
   }
 };
 
-onMounted(() => document.addEventListener("click", handleShareClickOutside));
-onUnmounted(() =>
-  document.removeEventListener("click", handleShareClickOutside),
-);
+const isScrolled = ref(false);
+const onScroll = () => {
+  isScrolled.value = window.scrollY > 40;
+};
+
+const hideBottomBar = useState<boolean>("hideBottomBar", () => false);
+
+const isCartDrawerOpen = ref(false);
+const openCartDrawer = () => {
+  isCartDrawerOpen.value = true;
+  document.body.style.overflow = "hidden";
+};
+const closeCartDrawer = () => {
+  isCartDrawerOpen.value = false;
+  document.body.style.overflow = "";
+};
+
+onMounted(() => {
+  document.addEventListener("click", handleShareClickOutside);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+});
+onUnmounted(() => {
+  document.removeEventListener("click", handleShareClickOutside);
+  window.removeEventListener("scroll", onScroll);
+  document.body.style.overflow = "";
+});
 
 // Direction-aware arrow icons
 const startIcon = computed(() =>
@@ -48,7 +71,75 @@ const endIcon = computed(() =>
 
 <template>
   <div>
-    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 pt-2">
+    <!-- Mobile fixed top action bar -->
+    <div
+      class="lg:hidden fixed top-0 inset-x-0 z-30 px-3 py-3 flex items-center justify-between transition-all duration-200"
+      :class="
+        isScrolled
+          ? 'bg-white/70 backdrop-blur-lg shadow-[0_2px_10px_rgba(0,0,0,0.05)]'
+          : 'pointer-events-none'
+      "
+    >
+      <button
+        type="button"
+        class="pointer-events-auto w-10 h-10 rounded-full bg-white shadow-[0px_4px_20px_0px_#64646426] flex items-center justify-center text-[#091019] hover:bg-gray-50 transition-colors"
+        aria-label="Back"
+        @click="router.back()"
+      >
+        <i :class="startIcon" class="text-xl"></i>
+      </button>
+      <div class="flex items-center gap-2.5 pointer-events-auto">
+        <button
+          type="button"
+          class="w-10 h-10 rounded-full bg-white shadow-[0px_4px_20px_0px_#64646426] flex items-center justify-center text-[#091019] hover:bg-gray-50 transition-colors"
+          aria-label="Share"
+        >
+          <i class="ri-share-line text-lg"></i>
+        </button>
+        <button
+          type="button"
+          class="w-10 h-10 rounded-full bg-white shadow-[0px_4px_20px_0px_#64646426] flex items-center justify-center hover:bg-gray-50 transition-colors"
+          aria-label="Wishlist"
+        >
+          <i class="ri-heart-line text-lg text-[#091019]"></i>
+        </button>
+        <button
+          type="button"
+          class="w-10 h-10 rounded-full bg-white shadow-[0px_4px_20px_0px_#64646426] flex items-center justify-center text-[#091019] hover:bg-gray-50 transition-colors"
+          aria-label="Search"
+        >
+          <i class="ri-search-line text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile big gallery -->
+    <div class="lg:hidden relative h-[550px] bg-gray-100 overflow-hidden">
+      <img
+        :src="images[currentImage]"
+        :alt="p.productTitle"
+        class="w-full h-full object-cover"
+      />
+      <!-- Dots -->
+      <div
+        class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-1.5 z-10"
+      >
+        <button
+          v-for="(_, i) in images"
+          :key="i"
+          type="button"
+          class="rounded-full transition-all duration-200"
+          :class="
+            i === currentImage
+              ? 'w-4 h-2 bg-[#EF7E20]'
+              : 'w-2 h-2 bg-white/70'
+          "
+          @click="currentImage = i"
+        />
+      </div>
+    </div>
+
+    <div class="hidden lg:block max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 pt-2">
       <!-- Breadcrumbs -->
       <div class="mb-3 lg:mb-4 flex flex-col items-start">
         <nav class="flex items-center gap-1.5 flex-wrap">
@@ -72,11 +163,11 @@ const endIcon = computed(() =>
       </div>
     </div>
 
-    <div class="bg-[#F8F8F8]">
+    <div class="bg-white lg:bg-[#F8F8F8]">
       <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10">
         <div class="flex flex-col lg:flex-row gap-10 items-start">
-          <!-- Image column -->
-          <div class="w-full lg:w-[560px] shrink-0">
+          <!-- Image column (desktop only — mobile uses big gallery above) -->
+          <div class="hidden lg:block w-full lg:w-[560px] shrink-0">
             <!-- Main Image -->
             <div
               class="relative w-full h-[300px] sm:h-[420px] lg:h-[560px] bg-white border border-[#F0F0F0] rounded-[16px] mb-4"
@@ -146,13 +237,13 @@ const endIcon = computed(() =>
           </div>
 
           <!-- Info column -->
-          <div class="flex-1 w-full min-w-0">
+          <div class="flex-1 w-full min-w-0 pt-3 lg:pt-0">
             <!-- Stock Alert -->
             <div
-              class="flex flex-wrap items-center justify-between gap-2 px-3 lg:px-4 py-2.5 lg:py-0 lg:h-[50px] bg-white border border-[#EBD5D3] rounded-[8px] mb-6"
+              class="flex flex-wrap items-center justify-between gap-2 px-3 lg:px-4 py-2 lg:py-0 lg:h-[50px] bg-white border border-[#EBD5D3] rounded-[8px] mb-3 lg:mb-6"
             >
               <div
-                class="flex items-center gap-2 text-[#FF3F3F] text-[12px] lg:text-[14px]"
+                class="flex items-center gap-2 text-[#FF3F3F] text-[11px] lg:text-[14px]"
               >
                 <span
                   class="w-1.5 h-1.5 rounded-full bg-[#FF3F3F] shrink-0"
@@ -160,41 +251,41 @@ const endIcon = computed(() =>
                 <span>{{ p.stockAlert }}</span>
               </div>
               <div
-                class="flex items-center gap-2 text-[#FF3F3F] text-[12px] lg:text-[14px]"
+                class="flex items-center gap-2 text-[#FF3F3F] text-[11px] lg:text-[14px]"
               >
-                <i class="ri-user-line text-[16px] lg:text-[18px]"></i>
+                <i class="ri-user-line text-[14px] lg:text-[18px]"></i>
                 <span>{{ p.browsingAlert }}</span>
               </div>
             </div>
 
             <!-- Brand & Badges -->
-            <div class="flex items-center gap-3 mb-4">
-              <span class="text-[#5B93FF] text-[16px] font-bold">{{
+            <div class="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-4 flex-wrap">
+              <span class="text-[#5B93FF] text-[13px] lg:text-[16px] font-bold">{{
                 p.brandName
               }}</span>
               <div
-                class="flex items-center gap-1 px-2 h-[26px] bg-[#EEF4FA] border border-[#C0D3E9] rounded-[8px] text-[#5B93FF] text-[12px]"
+                class="flex items-center gap-1 px-2 h-[22px] lg:h-[26px] bg-[#EEF4FA] border border-[#C0D3E9] rounded-[8px] text-[#5B93FF] text-[10px] lg:text-[12px]"
               >
-                <i class="ri-check-line text-[14px]"></i>
+                <i class="ri-check-line text-[12px] lg:text-[14px]"></i>
                 <span>{{ p.trustedBrand }}</span>
               </div>
-              <span class="text-[#686F77] text-[14px]">{{ p.seller }}</span>
+              <span class="text-[#686F77] text-[12px] lg:text-[14px]">{{ p.seller }}</span>
             </div>
 
             <!-- Product Title -->
             <h2
-              class="text-[20px] lg:text-[28px] font-bold text-[#10161E] leading-[1.3] mb-3"
+              class="text-[17px] lg:text-[28px] font-bold text-[#10161E] leading-snug lg:leading-[1.3] mb-2 lg:mb-3"
             >
               {{ p.productTitle }}
             </h2>
 
             <!-- Stats -->
-            <div class="flex flex-col gap-2 mb-6">
-              <div class="flex items-center gap-1.5 text-[#686F77] text-[14px]">
-                <i class="ri-camera-line text-[16px]"></i>
+            <div class="flex flex-col gap-1.5 lg:gap-2 mb-3 lg:mb-6">
+              <div class="flex items-center gap-1.5 text-[#686F77] text-[12px] lg:text-[14px]">
+                <i class="ri-camera-line text-[14px] lg:text-[16px]"></i>
                 <span>{{ p.views }}</span>
               </div>
-              <div class="flex items-center gap-3 text-[14px]">
+              <div class="flex items-center gap-3 text-[12px] lg:text-[14px]">
                 <div class="flex items-center gap-1.5 font-bold text-[#10161E]">
                   <span>4.8</span>
                   <div class="flex gap-[2px]">
@@ -257,28 +348,28 @@ const endIcon = computed(() =>
 
             <!-- Price Section -->
             <div
-              class="bg-white border border-[#E8E8E8] rounded-[16px] p-5 mb-6"
+              class="bg-white border border-[#E8E8E8] rounded-[12px] lg:rounded-[16px] p-3 lg:p-5 mb-3 lg:mb-6"
             >
-              <div class="flex items-center gap-3 mb-4">
+              <div class="flex items-center gap-2 lg:gap-3 mb-2.5 lg:mb-4 flex-wrap">
                 <span
-                  class="text-[26px] lg:text-[32px] font-bold text-[#10161E] leading-none"
+                  class="text-[20px] lg:text-[32px] font-bold text-[#10161E] leading-none"
                 >
                   {{ p.price }}
-                  <span class="text-[18px] font-normal">{{ p.currency }}</span>
+                  <span class="text-[14px] lg:text-[18px] font-normal">{{ p.currency }}</span>
                 </span>
-                <span class="text-[18px] text-[#9CA3AF] line-through ms-2"
+                <span class="text-[13px] lg:text-[18px] text-[#9CA3AF] line-through"
                   >{{ p.originalPrice }} {{ p.currency }}</span
                 >
                 <span
-                  class="bg-[#EF7E20] text-white text-[13px] font-bold px-2 py-0.5 rounded-[24px]"
+                  class="bg-[#EF7E20] text-white text-[11px] lg:text-[13px] font-bold px-2 py-0.5 rounded-[24px]"
                   dir="ltr"
                   >{{ p.discountBadge }}</span
                 >
               </div>
-              <div class="h-[1px] bg-[#9D9D9D] w-full mb-4"></div>
+              <div class="h-[1px] bg-[#9D9D9D] w-full mb-2.5 lg:mb-4"></div>
               <div class="flex items-center gap-2">
-                <img src="/images/pay6.png" class="h-[24px] object-contain" />
-                <span class="text-[14px] text-[#10161E]">
+                <img src="/images/pay6.png" class="h-[18px] lg:h-[24px] object-contain" />
+                <span class="text-[11px] lg:text-[14px] text-[#10161E]">
                   {{ p.installmentPre }}
                   <span class="text-[#32B828] font-bold">{{
                     p.installmentPayments
@@ -293,22 +384,22 @@ const endIcon = computed(() =>
             </div>
 
             <!-- Color -->
-            <div class="mb-6">
-              <div class="flex items-center gap-2 mb-3">
-                <span class="text-[14px] text-[#686F77]">{{
+            <div class="mb-3 lg:mb-6">
+              <div class="flex items-center gap-2 mb-2 lg:mb-3">
+                <span class="text-[12px] lg:text-[14px] text-[#686F77]">{{
                   p.colorLabel
                 }}</span>
-                <span class="text-[14px] font-bold text-[#10161E]">{{
+                <span class="text-[12px] lg:text-[14px] font-bold text-[#10161E]">{{
                   selectedColor
                 }}</span>
               </div>
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2 lg:gap-3">
                 <button
                   v-for="color in p.colors"
                   :key="color.hex"
                   type="button"
                   @click="selectedColor = color.name"
-                  class="w-[24px] h-[24px] rounded-full transition-all"
+                  class="w-[20px] h-[20px] lg:w-[24px] lg:h-[24px] rounded-full transition-all"
                   :class="
                     selectedColor === color.name
                       ? 'ring-2 ring-offset-2 ring-[#10161E]'
@@ -320,32 +411,32 @@ const endIcon = computed(() =>
             </div>
 
             <!-- Size -->
-            <div class="mb-8">
-              <div class="flex items-center justify-between mb-3">
+            <div class="mb-4 lg:mb-8">
+              <div class="flex items-center justify-between mb-2 lg:mb-3">
                 <div class="flex items-center gap-2">
-                  <span class="text-[14px] text-[#686F77]">{{
+                  <span class="text-[12px] lg:text-[14px] text-[#686F77]">{{
                     p.sizeLabel
                   }}</span>
-                  <span class="text-[14px] font-bold text-[#10161E]">{{
+                  <span class="text-[12px] lg:text-[14px] font-bold text-[#10161E]">{{
                     selectedSize
                   }}</span>
                 </div>
                 <button
                   @click="sizeChartOpen = true"
-                  class="text-[14px] text-[#686F77] hover:text-[#10161E] flex items-center gap-1 transition-colors"
+                  class="text-[11px] lg:text-[14px] text-[#686F77] hover:text-[#10161E] flex items-center gap-1 transition-colors"
                 >
                   <span>{{ p.sizeGuide }}</span>
-                  <i :class="[endIcon, 'text-[16px]']"></i>
+                  <i :class="[endIcon, 'text-[14px] lg:text-[16px]']"></i>
                 </button>
               </div>
-              <div class="flex items-center gap-3 flex-wrap">
+              <div class="flex items-center gap-2 lg:gap-3 flex-wrap">
                 <button
                   v-for="size in p.sizes"
                   :key="size.label"
                   type="button"
                   :disabled="size.status === 'unavailable'"
                   @click="selectedSize = size.label"
-                  class="min-w-[48px] h-[40px] px-3 rounded-[8px] text-[14px] relative overflow-hidden transition-colors"
+                  class="min-w-[40px] h-[34px] lg:min-w-[48px] lg:h-[40px] px-2.5 lg:px-3 rounded-[8px] text-[12px] lg:text-[14px] relative overflow-hidden transition-colors"
                   :class="
                     selectedSize === size.label
                       ? 'border-2 border-[#EF7E20] bg-[#EF7E20] text-white font-bold'
@@ -365,51 +456,208 @@ const endIcon = computed(() =>
               </div>
             </div>
 
-            <!-- Actions -->
-            <!-- Mobile -->
-            <div class="flex flex-col gap-3 mb-6 lg:hidden">
-              <div class="grid grid-cols-2 gap-3">
-                <button
-                  class="h-[48px] bg-[#EF7E20] text-white text-[15px] font-bold hover:bg-[#D66915] transition-colors"
-                >
-                  {{ p.addToCart }}
-                </button>
-                <button
-                  class="h-[48px] bg-white border border-[#EF7E20] text-[#EF7E20] text-[15px] font-bold hover:bg-orange-50 transition-colors"
-                  @click="router.push(localePath('/checkout'))"
-                >
-                  {{ p.buyNow }}
-                </button>
-              </div>
-              <div class="flex items-center gap-3">
+            <!-- Mobile fixed bottom action bar (riyaEcom style) -->
+            <Teleport to="body">
+              <div
+                class="lg:hidden fixed bottom-[62px] inset-x-0 z-40 bg-white border-t border-[#E8E8E8] px-4 h-[68px] flex items-center gap-3 transition-transform duration-300 ease-out"
+                :class="hideBottomBar ? 'translate-y-[62px]' : 'translate-y-0'"
+              >
+                <!-- Quantity stepper -->
                 <div
-                  class="flex items-center border border-[#E8E8E8] rounded-[8px] h-[48px] w-[114px] overflow-hidden shrink-0"
+                  dir="ltr"
+                  class="shrink-0 h-11 flex items-stretch border border-[#E8E8E8] rounded-[12px] overflow-hidden bg-[#F6F6F6]"
                 >
                   <button
+                    type="button"
+                    class="w-11 flex items-center justify-center text-[#091019] hover:bg-gray-100 transition-colors"
+                    aria-label="-"
                     @click="quantity > 1 && quantity--"
-                    class="w-[36px] h-full bg-[#F8F8F8] flex items-center justify-center text-[20px] text-[#10161E] hover:bg-[#E5E5E5] transition-colors"
                   >
-                    -
+                    <i class="ri-subtract-line text-lg"></i>
                   </button>
-                  <div
-                    class="flex-1 h-full flex items-center justify-center text-[16px] font-bold text-[#10161E] bg-white"
+                  <span
+                    class="w-10 flex items-center justify-center bg-white border-x border-[#E8E8E8] text-[14px] font-semibold text-[#091019]"
                   >
                     {{ quantity }}
-                  </div>
+                  </span>
                   <button
+                    type="button"
+                    class="w-11 flex items-center justify-center text-[#091019] hover:bg-gray-100 transition-colors"
+                    aria-label="+"
                     @click="quantity++"
-                    class="w-[36px] h-full bg-[#F8F8F8] flex items-center justify-center text-[20px] text-[#10161E] hover:bg-[#E5E5E5] transition-colors"
                   >
-                    +
+                    <i class="ri-add-line text-lg"></i>
                   </button>
                 </div>
+
+                <!-- Add to Cart -->
                 <button
-                  class="flex-1 h-[48px] bg-white border border-[#F0F0F0] rounded-[8px] flex items-center justify-center text-[#FF3F3F] hover:bg-gray-50 transition-colors"
+                  type="button"
+                  class="flex-1 h-11 rounded-[12px] bg-[#EF7E20] text-white text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition-opacity"
+                  @click="openCartDrawer"
                 >
-                  <i class="ri-heart-fill text-[24px]"></i>
+                  <i class="ri-shopping-cart-2-line text-lg"></i>
+                  {{ p.addToCart }}
                 </button>
               </div>
-            </div>
+            </Teleport>
+
+            <!-- Mobile mini-cart drawer (bottom-sheet) -->
+            <Teleport to="body">
+              <Transition
+                enter-active-class="transition-opacity duration-200"
+                enter-from-class="opacity-0"
+                enter-to-class="opacity-100"
+                leave-active-class="transition-opacity duration-150"
+                leave-from-class="opacity-100"
+                leave-to-class="opacity-0"
+              >
+                <div
+                  v-if="isCartDrawerOpen"
+                  class="lg:hidden fixed inset-0 z-[500] bg-black/40"
+                  @click="closeCartDrawer"
+                />
+              </Transition>
+
+              <Transition
+                enter-active-class="transition-transform duration-300 ease-out"
+                enter-from-class="translate-y-full"
+                enter-to-class="translate-y-0"
+                leave-active-class="transition-transform duration-200 ease-in"
+                leave-from-class="translate-y-0"
+                leave-to-class="translate-y-full"
+              >
+                <div
+                  v-if="isCartDrawerOpen"
+                  class="lg:hidden fixed bottom-0 inset-x-0 z-[510] bg-white rounded-t-[16px] flex flex-col"
+                  style="height: 60vh"
+                >
+                  <!-- Drag handle -->
+                  <div class="shrink-0 flex justify-center pt-3 pb-1">
+                    <span class="w-10 h-1 rounded-full bg-[#E8E8E8]" />
+                  </div>
+
+                  <!-- Scrollable item area -->
+                  <div class="flex-1 overflow-y-auto px-4 pt-3 pb-2">
+                    <div class="flex gap-3">
+                      <img
+                        :src="images[currentImage]"
+                        :alt="p.productTitle"
+                        class="w-[90px] h-[90px] rounded-[8px] object-cover shrink-0 bg-[#F8F8F8]"
+                      />
+                      <div class="flex-1 min-w-0">
+                        <p class="m-0 text-[13px] font-semibold text-[#10161E] leading-snug line-clamp-2">
+                          {{ p.productTitle }}
+                        </p>
+                        <p class="m-0 mt-0.5 text-[11px] text-[#686F77]">
+                          {{ p.brandName }}
+                        </p>
+                        <div class="mt-1 flex items-center gap-2">
+                          <span dir="ltr" class="text-[14px] font-bold text-[#10161E]">
+                            {{ p.price }} {{ p.currency }}
+                          </span>
+                          <span dir="ltr" class="text-[12px] text-[#686F77] line-through">
+                            {{ p.originalPrice }} {{ p.currency }}
+                          </span>
+                        </div>
+
+                        <!-- Variant selects -->
+                        <div class="mt-2 flex items-center gap-2">
+                          <div class="flex flex-col items-center gap-0.5">
+                            <span class="text-[10px] text-[#686F77]">{{ p.colorLabel }}</span>
+                            <div class="h-8 px-2 rounded-[8px] border border-[#E8E8E8] bg-white text-[11px] text-[#10161E] min-w-[60px] flex items-center justify-center">
+                              {{ selectedColor }}
+                            </div>
+                          </div>
+                          <div class="flex flex-col items-center gap-0.5">
+                            <span class="text-[10px] text-[#686F77]">{{ p.sizeLabel }}</span>
+                            <div class="h-8 px-2 rounded-[8px] border border-[#E8E8E8] bg-white text-[11px] text-[#10161E] min-w-[52px] flex items-center justify-center">
+                              {{ selectedSize }}
+                            </div>
+                          </div>
+                          <div class="flex flex-col items-center gap-0.5">
+                            <span class="text-[10px] text-[#686F77]">{{ p.qty || 'Qty' }}</span>
+                            <div dir="ltr" class="h-8 flex items-center bg-[#F6F6F6] rounded-[8px] px-1 gap-0.5">
+                              <button
+                                type="button"
+                                class="w-6 h-6 flex items-center justify-center text-[#10161E]"
+                                @click="quantity > 1 && quantity--"
+                              >
+                                <i class="ri-subtract-line text-sm"></i>
+                              </button>
+                              <span class="w-5 text-center text-[12px] font-medium text-[#10161E]">{{ quantity }}</span>
+                              <button
+                                type="button"
+                                class="w-6 h-6 flex items-center justify-center text-[#10161E]"
+                                @click="quantity++"
+                              >
+                                <i class="ri-add-line text-sm"></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Delivery row -->
+                        <div class="mt-2 flex items-center gap-2">
+                          <div class="flex-1 h-8 flex items-center gap-1.5 bg-[#F6F6F6] rounded-[8px] px-2.5 text-[#10161E]">
+                            <i class="ri-truck-line text-sm shrink-0"></i>
+                            <span class="text-[10px]">{{ p.estimatedDelivery }}</span>
+                          </div>
+                          <button
+                            type="button"
+                            class="text-[#FF3F3F] shrink-0"
+                            aria-label="Remove"
+                            @click="closeCartDrawer"
+                          >
+                            <i class="ri-delete-bin-line text-[20px]"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bottom summary -->
+                  <div class="shrink-0 border-t border-[#E8E8E8] px-4 pt-3 pb-4">
+                    <!-- Free shipping progress -->
+                    <div class="flex items-center gap-2 mb-1.5">
+                      <i class="ri-checkbox-circle-line text-[14px] text-[#32B828] shrink-0"></i>
+                      <p class="m-0 text-[11px] font-semibold text-[#10161E]">
+                        <span class="text-[#32B828]">{{ t.cart.freeShipping }}</span>
+                      </p>
+                    </div>
+                    <div class="h-[4px] rounded-full bg-[#E8E8E8] relative overflow-hidden mb-3">
+                      <div class="absolute inset-y-0 start-0 w-[62%] rounded-full bg-[#32B828]" />
+                    </div>
+
+                    <!-- Total -->
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="text-[14px] font-bold text-[#10161E]">{{ t.cart.total }}</span>
+                      <span dir="ltr" class="text-[15px] font-bold text-[#10161E]">
+                        {{ p.price }} {{ p.currency }}
+                      </span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="flex flex-col gap-2.5">
+                      <NuxtLink
+                        :to="localePath('/cart')"
+                        class="w-full h-11 flex items-center justify-center rounded-[8px] bg-[#F6F6F6] border border-[#E8E8E8] text-[13px] font-semibold text-[#10161E]"
+                        @click="closeCartDrawer"
+                      >
+                        {{ t.cart.title }}
+                      </NuxtLink>
+                      <NuxtLink
+                        :to="localePath('/checkout')"
+                        class="w-full h-11 flex items-center justify-center rounded-[8px] bg-[#EF7E20] text-white text-[14px] font-semibold"
+                        @click="closeCartDrawer"
+                      >
+                        {{ t.cart.checkout }}
+                      </NuxtLink>
+                    </div>
+                  </div>
+                </div>
+              </Transition>
+            </Teleport>
             <!-- Desktop -->
             <div class="hidden lg:flex items-center gap-3 mb-6">
               <div
@@ -453,52 +701,52 @@ const endIcon = computed(() =>
 
             <!-- Banner Offer -->
             <div
-              class="mb-6 rounded-[8px] overflow-hidden h-[150px] bg-[#FFEBDA]"
+              class="mb-4 lg:mb-6 rounded-[8px] overflow-hidden h-[80px] lg:h-[150px] bg-[#FFEBDA]"
             >
               <img
                 src="/images/offer2.png"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-contain lg:object-cover"
               />
             </div>
 
             <!-- Payment cards -->
-            <h3 class="text-[16px] font-bold text-[#10161E] mb-3">
+            <h3 class="text-[13px] lg:text-[16px] font-bold text-[#10161E] mb-2 lg:mb-3">
               {{ p.paymentMethodsTitle }}
             </h3>
-            <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="grid grid-cols-2 gap-2 lg:gap-4 mb-4 lg:mb-6">
               <div
                 v-for="card in p.paymentCards"
                 :key="card.img"
-                class="rounded-[8px] p-4 flex flex-col items-start gap-3 justify-center border"
+                class="rounded-[8px] p-2.5 lg:p-4 flex flex-col items-start gap-2 lg:gap-3 justify-center border"
                 :style="{ background: card.bg, borderColor: card.border }"
               >
                 <div class="flex items-center justify-between w-full">
-                  <img :src="card.img" class="h-[20px] object-contain" />
-                  <i :class="[endIcon, 'text-[#10161E] text-[16px]']"></i>
+                  <img :src="card.img" class="h-[16px] lg:h-[20px] object-contain" />
+                  <i :class="[endIcon, 'text-[#10161E] text-[14px] lg:text-[16px]']"></i>
                 </div>
-                <span class="text-[12px] text-[#10161E]">{{ card.text }}</span>
+                <span class="text-[10px] lg:text-[12px] text-[#10161E] leading-snug">{{ card.text }}</span>
               </div>
             </div>
 
             <!-- Trust cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-3 mb-4 lg:mb-6">
               <div
                 v-for="card in p.trustCards"
                 :key="card.img"
-                class="flex flex-col lg:flex-row items-center lg:items-center gap-2 lg:gap-3 bg-white border border-[#F0F0F0] rounded-[8px] p-3 lg:p-4 text-center lg:text-start"
+                class="flex flex-col lg:flex-row items-center lg:items-center gap-1.5 lg:gap-3 bg-white border border-[#F0F0F0] rounded-[8px] p-2.5 lg:p-4 text-center lg:text-start"
               >
                 <div
-                  class="w-[40px] h-[40px] bg-[#F8F8F8] rounded-full flex items-center justify-center shrink-0"
+                  class="w-[32px] h-[32px] lg:w-[40px] lg:h-[40px] bg-[#F8F8F8] rounded-full flex items-center justify-center shrink-0"
                 >
-                  <img :src="card.img" class="w-[20px] h-[20px]" />
+                  <img :src="card.img" class="w-[16px] h-[16px] lg:w-[20px] lg:h-[20px]" />
                 </div>
                 <div>
                   <div
-                    class="text-[13px] lg:text-[14px] font-bold text-[#10161E] mb-0.5 lg:mb-1"
+                    class="text-[11px] lg:text-[14px] font-bold text-[#10161E] mb-0.5 lg:mb-1"
                   >
                     {{ card.title }}
                   </div>
-                  <div class="text-[11px] lg:text-[12px] text-[#686F77]">
+                  <div class="text-[10px] lg:text-[12px] text-[#686F77] leading-tight">
                     {{ card.desc }}
                   </div>
                 </div>
@@ -507,14 +755,14 @@ const endIcon = computed(() =>
 
             <!-- Estimated Delivery -->
             <div
-              class="flex items-start gap-3 bg-[#ECFDF3] border border-[#DEEBDD] rounded-[16px] p-5"
+              class="flex items-start gap-2.5 lg:gap-3 bg-[#ECFDF3] border border-[#DEEBDD] rounded-[12px] lg:rounded-[16px] p-3 lg:p-5"
             >
-              <i class="ri-map-pin-line text-[24px] text-[#32B828] mt-1"></i>
+              <i class="ri-map-pin-line text-[18px] lg:text-[24px] text-[#32B828] mt-0.5 lg:mt-1"></i>
               <div>
-                <div class="text-[14px] font-bold text-[#32B828] mb-1">
+                <div class="text-[12px] lg:text-[14px] font-bold text-[#32B828] mb-0.5 lg:mb-1">
                   {{ p.estimatedDelivery }}
                 </div>
-                <div class="text-[12px] text-[#32B828]">
+                <div class="text-[11px] lg:text-[12px] text-[#32B828]">
                   {{ p.orderWithin }}
                 </div>
               </div>
@@ -535,7 +783,7 @@ const endIcon = computed(() =>
       </div>
     </div>
 
-    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 pb-3">
+    <div class="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 pb-[60px] lg:pb-3">
       <!-- You May Also Like -->
       <ProductCompleteLook />
 
