@@ -17,8 +17,9 @@ const strings = computed(() =>
         dragToUpload: "اسحب الملف للرفع",
         bankAccount: "حساب بنكي",
         wallet: "المحفظة",
-        productName:
-          "قميص رجالي بنقوش بأكمام طويلة، مقاس عادي، وتفاصيل الجيب",
+        productName: "قميص رجالي بنقوش بأكمام طويلة، مقاس عادي، وتفاصيل الجيب",
+        reasonModalTitle: "سبب الاسترجاع",
+        reasonPlaceholder: "اكتب سبب الاسترجاع",
         reasons: [
           "المقاس غير مناسب",
           "اللون أو التصميم يختلف عن الصور",
@@ -45,6 +46,8 @@ const strings = computed(() =>
         wallet: "Wallet",
         productName:
           "Men's shirt with patterned long sleeves, regular fit, and pocket details",
+        reasonModalTitle: "Return Reason",
+        reasonPlaceholder: "Write the return reason",
         reasons: [
           "Size not suitable",
           "Color or design differs from images",
@@ -79,6 +82,25 @@ const toggleAccordion = (key: "reason" | "method" | "upload") => {
 const submitReturn = () => {
   router.push(localePath("/returns/success"));
 };
+
+const isReasonModalOpen = ref(false);
+const reasonText = ref("");
+
+const openReasonModal = () => {
+  isReasonModalOpen.value = true;
+  if (import.meta.client) document.body.style.overflow = "hidden";
+};
+const closeReasonModal = () => {
+  isReasonModalOpen.value = false;
+  if (import.meta.client) document.body.style.overflow = "";
+};
+const confirmReason = () => {
+  closeReasonModal();
+};
+
+onBeforeUnmount(() => {
+  if (import.meta.client) document.body.style.overflow = "";
+});
 </script>
 
 <template>
@@ -95,11 +117,7 @@ const submitReturn = () => {
             :key="p.id"
             class="flex items-center gap-3 cursor-pointer"
           >
-            <input
-              v-model="p.selected"
-              type="checkbox"
-              class="chk"
-            />
+            <input v-model="p.selected" type="checkbox" class="chk" />
             <img
               :src="p.image"
               :alt="strings.productName"
@@ -123,9 +141,7 @@ const submitReturn = () => {
       </section>
 
       <!-- 2. Return Reason Accordion -->
-      <section
-        class="bg-white overflow-hidden"
-      >
+      <section class="bg-white overflow-hidden">
         <button
           type="button"
           class="w-full flex items-center justify-between bg-[#E5E5E5] px-4 py-3"
@@ -157,6 +173,7 @@ const submitReturn = () => {
             <button
               type="button"
               class="bg-[#EF7E20] text-white text-[13px] font-bold px-8 py-2 hover:opacity-90 transition-opacity"
+              @click="openReasonModal"
             >
               {{ strings.confirm }}
             </button>
@@ -165,9 +182,7 @@ const submitReturn = () => {
       </section>
 
       <!-- 3. Refund Method Accordion -->
-      <section
-        class="bg-white overflow-hidden"
-      >
+      <section class="bg-white overflow-hidden">
         <button
           type="button"
           class="w-full flex items-center justify-between bg-[#E5E5E5] px-4 py-3"
@@ -185,9 +200,7 @@ const submitReturn = () => {
           <label
             class="flex items-center justify-between gap-3 py-2 cursor-pointer"
           >
-            <span
-              class="flex items-center gap-2 text-[13px] text-[#686F77]"
-            >
+            <span class="flex items-center gap-2 text-[13px] text-[#686F77]">
               <img
                 src="/images/pay1.png"
                 alt="VISA"
@@ -205,9 +218,7 @@ const submitReturn = () => {
           <label
             class="flex items-center justify-between gap-3 py-2 cursor-pointer"
           >
-            <span
-              class="flex items-center gap-2 text-[13px] text-[#686F77]"
-            >
+            <span class="flex items-center gap-2 text-[13px] text-[#686F77]">
               <i class="ri-wallet-3-line text-[18px] text-[#686F77]" />
               <span>{{ strings.wallet }}</span>
             </span>
@@ -222,9 +233,7 @@ const submitReturn = () => {
       </section>
 
       <!-- 4. Upload File Accordion -->
-      <section
-        class="bg-white overflow-hidden"
-      >
+      <section class="bg-white overflow-hidden">
         <button
           type="button"
           class="w-full flex items-center justify-between bg-[#E5E5E5] px-4 py-3"
@@ -268,6 +277,58 @@ const submitReturn = () => {
       </div>
     </div>
 
+    <!-- Reason text modal -->
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition-opacity duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition-opacity duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="isReasonModalOpen"
+          class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4"
+          @click.self="closeReasonModal"
+        >
+          <div
+            class="bg-white w-full max-w-[560px] rounded-[10px] border border-[#E8E8E8] p-5 lg:p-6"
+          >
+            <div class="flex items-center justify-between mb-5">
+              <h3
+                class="m-0 text-[16px] lg:text-[18px] font-bold text-[#091019]"
+              >
+                {{ strings.reasonModalTitle }}
+              </h3>
+              <button
+                type="button"
+                class="w-8 h-8 rounded-[6px] border border-[#E8E8E8] flex items-center justify-center text-[#091019] hover:bg-[#F6F6F6] transition-colors"
+                aria-label="Close"
+                @click="closeReasonModal"
+              >
+                <i class="ri-close-line text-[18px]" />
+              </button>
+            </div>
+
+            <textarea
+              v-model="reasonText"
+              :placeholder="strings.reasonPlaceholder"
+              rows="6"
+              class="w-full resize-none border border-[#E8E8E8] rounded-[10px] px-4 py-3 text-[14px] text-[#091019] placeholder:text-[#A0A8B5] focus:outline-none focus:border-[#EF7E20] transition-colors min-h-[180px]"
+            />
+
+            <button
+              type="button"
+              class="mt-4 w-full h-12 bg-[#EF7E20] text-white text-[14px] font-bold hover:opacity-90 transition-opacity"
+              @click="confirmReason"
+            >
+              {{ strings.confirm }}
+            </button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </main>
 </template>
 
